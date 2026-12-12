@@ -153,8 +153,14 @@ function Body({ entry: e }: { entry: Entry }) {
         </details>
       )}
       <small>
-        {[c.author, c.source, c.reference].filter(Boolean).join(" · ")}{" "}
-        {c.url && (
+        {[
+          c.author,
+          c.history?.kind === "map" ? undefined : c.source,
+          c.reference,
+        ]
+          .filter(Boolean)
+          .join(" · ")}{" "}
+        {c.url && c.history?.kind !== "map" && (
           <a href={c.url} target="_blank" rel="noreferrer">
             Source ↗
           </a>
@@ -248,9 +254,12 @@ function App({ data }: { data: Library }) {
                 (!fav || f) &&
                 (!type || c.type === type) &&
                 (!tag || c.tags.includes(tag)) &&
-                Object.entries(c)
-                  .filter(([k]) => k !== "image")
-                  .map(([, v]) => String(v))
+                [
+                  describe(c),
+                  ...Object.entries(c)
+                    .filter(([k]) => k !== "image")
+                    .map(([, v]) => String(v)),
+                ]
                   .join(" ")
                   .toLowerCase()
                   .includes(query.trim().toLowerCase()))),
@@ -727,11 +736,22 @@ function App({ data }: { data: Library }) {
                           {c.category}
                         </button>
                         <span>·</span>
-                        {c.learning_date === today
-                          ? "Aujourd’hui"
-                          : c.learning_date === day(-1)
-                            ? "Hier"
-                            : fmt(c.learning_date)}
+                        <time
+                          dateTime={c.learning_date}
+                          title="Date d’apprentissage"
+                        >
+                          {(c.history ||
+                            c.diagram?.period ||
+                            c.diagram?.nodes.some((n) => n.period) ||
+                            ["family", "dynasty", "institutions"].includes(
+                              c.diagram?.kind || "",
+                            )) && <small>Appris</small>}
+                          {c.learning_date === today
+                            ? "Aujourd’hui"
+                            : c.learning_date === day(-1)
+                              ? "Hier"
+                              : fmt(c.learning_date)}
+                        </time>
                         <button
                           className="more"
                           title="Options"
@@ -771,13 +791,14 @@ function App({ data }: { data: Library }) {
                           </div>
                         )}
                       </div>
-                      {(c.image || (e.sample && c.category === "Culture")) && (
-                        <img
-                          className="cover"
-                          src={c.image || "/japon.png"}
-                          alt={c.title}
-                        />
-                      )}
+                      {c.history?.kind !== "map" &&
+                        (c.image || (e.sample && c.category === "Culture")) && (
+                          <img
+                            className="cover"
+                            src={c.image || "/japon.png"}
+                            alt={c.title}
+                          />
+                        )}
                       <div className="body">
                         <Body entry={e} />
                         <div className="tags">
@@ -909,7 +930,10 @@ function App({ data }: { data: Library }) {
               </>
             ) : (
               <>
-                {test.card.image && <img src={test.card.image} alt="" />}
+                {test.card.image &&
+                  (test.card.history?.kind !== "map" || test.card.answer) && (
+                    <img src={test.card.image} alt="" />
+                  )}
                 {test.card.answer || <Body entry={test} />}
                 {scores.map((s) => (
                   <button

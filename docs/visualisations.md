@@ -111,3 +111,7 @@ Ces cinq représentations utilisent un graphe orienté à placement automatique.
 Le validateur partagé entre import, édition et restauration accepte les deux formats chart. Les objets avancés possèdent leur propre version pour permettre une évolution indépendante. Aucune migration de la base IndexedDB ni des sauvegardes V1. Les UUID et l’historique restent attachés aux cartes. Restaurer une sauvegarde avec cette version ou une version ultérieure compatible. L’application antérieure ne connaît pas les nouveaux objets.
 
 Chart.js (MIT) couvre les neuf types sur Canvas avec gestion des axes et des infobulles. Recharts aurait aussi permis des composants SVG dans React. Le choix de Chart.js permet ici de conserver une seule configuration par graphique et de limiter le nombre d’éléments dans le fil. Dagre (MIT) calcule les positions. React construit les formes SVG et insère les libellés comme texte. Cette approche évite un langage de diagrammes à interpréter. Les bibliothèques sont embarquées, chargées à la demande et mises en cache lors de la première ouverture en ligne de la version compilée. Les rendus éloignés de l’écran sont libérés.
+
+## Extension historique V1.2
+
+Les quinze exemples précédents restent disponibles. La galerie contient également neuf [exemples historiques](../public/histoire.json). Consulter le [guide Histoire](histoire.md) pour les champs period, le nouveau type history et les diagrammes family, dynasty et institutions.

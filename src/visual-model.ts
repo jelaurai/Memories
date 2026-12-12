@@ -1,3 +1,4 @@
+import { period } from "./history-model.ts";
 import { z } from "zod";
 const label = z.string().trim().min(1).max(100);
 const numeric = z.number().min(-1e15).max(1e15);
@@ -90,9 +91,22 @@ const id = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,31}$/);
 export const diagram = z
   .strictObject({
     version: z.literal(1),
-    kind: z.enum(["flow", "hierarchy", "concept", "process", "cause"]),
+    kind: z.enum([
+      "flow",
+      "hierarchy",
+      "concept",
+      "process",
+      "cause",
+      "family",
+      "dynasty",
+      "institutions",
+    ]),
     title: label.optional(),
-    nodes: z.array(z.strictObject({ id, label })).min(2).max(30),
+    period: period.optional(),
+    nodes: z
+      .array(z.strictObject({ id, label, period: period.optional() }))
+      .min(2)
+      .max(30),
     edges: z
       .array(z.strictObject({ from: id, to: id, label: label.optional() }))
       .min(1)
@@ -111,6 +125,22 @@ export const diagram = z
       return fail(
         "Vérifiez les identifiants, les doublons et les liens du diagramme.",
       );
+    if (kind === "family" || kind === "dynasty") {
+      const remaining = new Set(ids);
+      while (remaining.size) {
+        const roots = [...remaining].filter(
+          (id) => !edges.some((e) => e.to === id && remaining.has(e.from)),
+        );
+        if (!roots.length)
+          return fail("Filiation ou succession circulaire impossible.");
+        for (const id of roots) remaining.delete(id);
+      }
+      if (
+        kind === "family" &&
+        ids.some((id) => edges.filter((e) => e.to === id).length > 2)
+      )
+        fail("Un enfant peut avoir au plus deux parents dans cet arbre.");
+    }
     const reached = new Set(ids.slice(0, 1));
     for (const node of reached)
       for (const e of edges) {
@@ -129,4 +159,4 @@ export type Diagram = z.infer<typeof diagram>;
 export const visualInstructions = `
 Ne crée, ne complète et n’estime aucune donnée numérique. Si les chiffres nécessaires manquent, utilise une carte textuelle.
 Pour type chart, ajoute chart sous forme de liste de paires [libellé,nombre positif ou nul] ou d’objet {version:1,kind,labels,series}. labels : 1 à 100 textes distincts. series : 1 à 8 objets {name,values}, noms distincts, values : un nombre signé par libellé (valeur absolue ≤ 10^15). kind : horizontal, bar, line, area, stacked (au moins deux séries), pie ou donut (une série, 1 à 8 parts non négatives de total positif), radar (3 à 12 axes) ou scatter (omettre labels et utiliser 1 à 500 couples [x,y] numériques par série). Facultatif : title, unit, legend et tooltips (deux booléens), xLabel et yLabel (sauf pie, donut, radar), yRange [min,max] croissant pour les valeurs sauf pie et donut, xRange pour scatter uniquement.
-Pour type diagram, ajoute diagram : {version:1,kind,nodes,edges}, title facultatif. kind : flow, hierarchy, concept, process ou cause. 2 à 30 nodes {id,label}, id unique de 1 à 32 caractères ASCII commençant par une lettre, puis lettres, chiffres, - ou _. 1 à 60 edges {from,to,label} entre identifiants distincts, label facultatif. Relie tous les éléments sans répéter de lien. Hiérarchie : une racine, un parent par autre nœud. Textes des visualisations : 1 à 100 caractères. Aucun code, HTML ou SVG. Utilise des clés entre guillemets doubles dans tout le JSON.`;
+Pour type diagram, ajoute diagram : {version:1,kind,nodes,edges}, title facultatif. kind : flow, hierarchy, concept, process, cause, family, dynasty ou institutions. 2 à 30 nodes {id,label}, id unique de 1 à 32 caractères ASCII commençant par une lettre, puis lettres, chiffres, - ou _. 1 à 60 edges {from,to,label} entre identifiants distincts, label facultatif. Relie tous les éléments sans répéter de lien. Hiérarchie : une racine, un parent par autre nœud. Textes des visualisations : 1 à 100 caractères. Aucun code, HTML ou SVG. Utilise des clés entre guillemets doubles dans tout le JSON.`;

@@ -8,6 +8,10 @@ const base = "http://localhost:4173/";
 const examples = JSON.parse(
   fs.readFileSync("public/visualisations.json", "utf8"),
 );
+const historical = JSON.parse(
+  fs.readFileSync("public/histoire.json", "utf8"),
+).cards;
+examples.cards.push(...historical);
 const prior = {
   format: "memories",
   version: 1,
@@ -77,13 +81,24 @@ async function exportData() {
 }
 async function sweep(name, enlarge = false) {
   for (const c of examples.cards) {
-    const k = c.diagram?.kind || c.chart?.kind || "legacy";
-    const f = p.locator('article .visual[data-kind="' + k + '"]').first();
-    const selector = c.diagram
-      ? ".diagramFrame svg"
-      : k === "legacy"
-        ? ".bar"
-        : "canvas";
+    const k = c.history?.kind || c.diagram?.kind || c.chart?.kind || "legacy";
+    const f = p
+      .locator("article")
+      .filter({ has: p.getByRole("heading", { name: c.title, exact: true }) })
+      .locator(".visual");
+    const selector = c.history
+      ? {
+          timeline: ".chronology",
+          biography: ".chronology",
+          parallel: ".parallel",
+          comparison: ".comparison",
+          map: ".historyMap",
+        }[k]
+      : c.diagram
+        ? ".diagramFrame svg"
+        : k === "legacy"
+          ? ".bar"
+          : "canvas";
     await f.evaluate((el) => el.scrollIntoView({ block: "center" }));
     const visual = f.locator(".visualContent " + selector).first();
     await visual.waitFor();
@@ -99,6 +114,29 @@ async function sweep(name, enlarge = false) {
         await visual.locator("polyline").count(),
         c.diagram.edges.length,
       );
+    } else if (c.history) {
+      if (k === "map") {
+        await visual.locator("img").evaluate((el) => el.decode());
+        assert((await visual.innerText()).includes(c.source));
+        assert.equal(await visual.locator("img").getAttribute("src"), c.image);
+      } else if (k === "parallel") {
+        assert.equal(await visual.locator(".timeTrack").count(), 4);
+        const ratio = await visual
+          .locator(".timeSegment")
+          .first()
+          .evaluate(
+            (el) =>
+              el.getBoundingClientRect().width /
+              el.parentElement.getBoundingClientRect().width,
+          );
+        assert(Math.abs(ratio - 41 / 422) < 0.001);
+      } else if (k === "comparison")
+        assert.equal(await visual.locator(".subjects").count(), 3);
+      else
+        assert.equal(
+          await visual.locator("li").count(),
+          c.history.events.length,
+        );
     } else if (k !== "legacy") {
       assert(
         await visual.evaluate(
@@ -124,6 +162,11 @@ async function sweep(name, enlarge = false) {
         .locator("dialog[open] " + selector)
         .first()
         .waitFor();
+      if (k === "map") {
+        await click("Zoom × 2");
+        await p.locator("dialog[open] .mapZoom").waitFor();
+        await click("Ajuster la carte");
+      }
       await click("Fermer le visuel");
     }
   }
@@ -137,7 +180,7 @@ try {
   await p.locator("textarea").fill(JSON.stringify(examples));
   await click("Prévisualiser");
   await p.locator(".visual canvas").first().waitFor();
-  await click("Importer les 15 cartes");
+  await click("Importer les " + examples.cards.length + " cartes");
   await sweep("clair", true);
   await click("Mode sombre");
   await p.locator(".dark").waitFor();
@@ -149,7 +192,7 @@ try {
   await sweep("hors-ligne");
   const bytes = await exportData();
   const saved = JSON.parse(bytes);
-  assert.equal(saved.cards.length, 16);
+  assert.equal(saved.cards.length, examples.cards.length + 1);
   assert.deepEqual(saved.cards.at(-1), prior.cards[0]);
   for (const [i, c] of examples.cards.entries())
     assert.deepEqual(saved.cards[i].card, { importance: 3, ...c });
@@ -161,13 +204,44 @@ try {
   await p.context().setOffline(true);
   await p.goto(base + "galerie.html");
   await p.locator("canvas").first().waitFor();
-  assert.equal(await p.locator("article").count(), 15);
+  assert.equal(await p.locator("article").count(), examples.cards.length);
+  await p.locator("select").selectOption({ label: "Histoire" });
+  await p.locator(".chronology").first().waitFor();
+  assert.equal(await p.locator("article").count(), historical.length);
   await p.locator("select").selectOption({ label: "Carte conceptuelle" });
   await p.locator(".diagramFrame svg").waitFor();
   assert.equal(await p.locator("article").count(), 1);
   await click("Mode sombre");
   await p.waitForSelector(".dark");
   await sweepOneDocument();
+  await start();
+  const { image, ...draft } = historical.find((c) => c.history?.kind === "map");
+  await click("Ajouter");
+  await p
+    .locator("textarea")
+    .fill(JSON.stringify({ version: 1, cards: [draft] }));
+  await click("Prévisualiser");
+  await click("Importer les 1 cartes");
+  await p
+    .getByRole("alert")
+    .filter({ hasText: "ajoutez une image locale" })
+    .waitFor();
+  await click("Modifier");
+  await p
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "carte.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(image.split(",")[1], "base64"),
+    });
+  await click("Enregistrer");
+  await click("Importer les 1 cartes");
+  await p.locator("article .historyMap img").waitFor();
+  await click("Archives");
+  await p.locator("input[placeholder]").fill("littoral");
+  assert.equal(await p.locator("article").count(), 1);
+  assert.deepEqual(errors, []);
+  console.log("Carte locale jointe et retrouvée par sa légende");
   console.log("Galerie autonome et navigation hors connexion vérifiées");
 } finally {
   await browser.close();
@@ -188,7 +262,9 @@ async function sweepOneDocument() {
     const block = card.locator(".visual");
     await block.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await block
-      .locator("canvas,.diagramFrame svg,.bar")
+      .locator(
+        "canvas,.diagramFrame svg,.bar,.historyMap img,.chronology,.parallel,.comparison",
+      )
       .first()
       .waitFor({ timeout: 5000 });
     await card.locator("summary").last().click();

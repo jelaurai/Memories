@@ -1,3 +1,4 @@
+import historyRaw from "../public/histoire.json?raw";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
@@ -9,7 +10,8 @@ import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/lora/latin-500.css";
 import "./style.css";
 
-const cards = parse(raw);
+const general = parse(raw);
+const cards = [...general, ...parse(historyRaw)];
 const names = [
   "Barres horizontales",
   "Colonnes",
@@ -25,11 +27,25 @@ const names = [
   "Carte conceptuelle",
   "Processus",
   "Causes et effets",
-  "Format historique",
+  "Barres classiques V1",
+  "Frise historique",
+  "Frises parallèles",
+  "Biographie",
+  "Civilisations",
+  "Arbre familial",
+  "Dynastie",
+  "Institutions",
+  "Causalité historique",
+  "Carte géographique",
 ];
 function Gallery() {
   const [dark, theme] = useState(false);
-  const [selected, select] = useState("");
+  const [selected, select] = useState(
+    location.hash === "#histoire" ||
+      document.documentElement.dataset.section === "histoire"
+      ? "Histoire"
+      : "",
+  );
   return (
     <div className={dark ? "app dark" : "app"}>
       <main style={{ width: "min(94%,680px)", margin: "auto" }}>
@@ -46,13 +62,18 @@ function Gallery() {
           Explorer les visualisations
           <select value={selected} onChange={(e) => select(e.target.value)}>
             <option value="">Tous les exemples</option>
+            <option>Histoire</option>
             {names.map((n) => (
               <option key={n}>{n}</option>
             ))}
           </select>
         </label>
         {cards.map((c, i) =>
-          selected && selected !== names[i] ? null : (
+          (
+            selected === "Histoire"
+              ? i < general.length
+              : selected && selected !== names[i]
+          ) ? null : (
             <article key={c.title}>
               <div className="body">
                 <small>

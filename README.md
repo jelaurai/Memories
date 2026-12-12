@@ -1,4 +1,4 @@
-# Memories 1.1 — N’oublie rien.
+# Memories 1.2 — N’oublie rien.
 
 Un fil privé pour retrouver ce que vous apprenez. L’application fonctionne en français, sans compte, publicité, connexion à une IA ou abonnement.
 
@@ -84,4 +84,10 @@ Avec la prévisualisation de production en cours sur le port 4173, exécuter `np
 
 Consulter le [guide JSON](docs/visualisations.md) et les [quinze exemples importables](public/visualisations.json). Après compilation, ouvrir **Ajouter → Explorer les graphiques et diagrammes**. Le fichier autonome `dist/galerie.html` fonctionne également hors connexion et ne modifie aucune bibliothèque.
 
-Lancer `npm run lint`, `npm run typecheck`, `npm test` et `npm run build`. Avec la prévisualisation de production sur le port 4173, exécuter `npm run test:mobile` et `npm run test:visual`. Le second parcours teste l’import d’une ancienne sauvegarde, les quinze visuels sur mobile, le mode sombre, le rechargement hors connexion, la restauration dans un profil vierge et l’égalité des données réexportées.
+Lancer `npm run lint`, `npm run typecheck`, `npm test` et `npm run build`. Avec la prévisualisation de production sur le port 4173, exécuter `npm run test:mobile` et `npm run test:visual`. Le second parcours teste l’import d’une ancienne sauvegarde, les vingt-quatre visuels sur mobile, le mode sombre, le rechargement hors connexion, la restauration dans un profil vierge et l’égalité des données réexportées.
+
+## Histoire V1.2
+
+Dans **Ajouter → Explorer les graphiques, diagrammes et frises**, sélectionner **Histoire**. Le [guide des dates historiques](docs/histoire.md) et les [neuf exemples importables](public/histoire.json) couvrent les frises, les cartes géographiques, les biographies, les comparaisons, les familles, les dynasties et les institutions.
+
+La date d’apprentissage reste le jour où vous avez découvert le sujet. Les années historiques utilisent BC ou AD sans année zéro. Le format `timeline` d’origine reste disponible. Les cartes géographiques sont des images stockées localement avec leur source et leur légende.

@@ -28,14 +28,20 @@ export function Editor({
     [tags, setTags] = useState(c.tags.join(", ")),
     [data, setData] = useState(
       JSON.stringify(
-        c.diagram || c.chart || c.table || c.timeline || c.choices || [],
+        c.history ||
+          c.diagram ||
+          c.chart ||
+          c.table ||
+          c.timeline ||
+          c.choices ||
+          [],
       ),
     ),
     [busy, wait] = useState(false);
   const extra =
     c.type === "quiz"
       ? "choices"
-      : ["diagram", "chart", "table", "timeline"].includes(c.type)
+      : ["history", "diagram", "chart", "table", "timeline"].includes(c.type)
         ? c.type
         : null;
   function field(
@@ -116,6 +122,7 @@ export function Editor({
               table: undefined,
               chart: undefined,
               diagram: undefined,
+              history: undefined,
               timeline: undefined,
               type: e.target.value as Card["type"],
             });
@@ -138,6 +145,7 @@ export function Editor({
               {
                 choices: '["Paris","Rome"]',
                 chart: "Paires ou objet version 1",
+                history: "Objet version 1 avec kind et champs historiques",
                 diagram: "Objet version 1 avec nodes et edges",
                 timeline: '[["1900","Événement"]]',
                 table: '[["Ville"],["Paris"]]',
@@ -166,7 +174,9 @@ export function Editor({
       {field("question", "Question de révision")}
       {field("answer", "Réponse")}
       <label>
-        Illustration facultative
+        {c.history?.kind === "map"
+          ? "Image de la carte géographique"
+          : "Illustration facultative"}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
@@ -194,7 +204,12 @@ export function Editor({
           </button>
         </>
       )}
-      <details open={!!(c.source || c.author || c.reference || c.url)}>
+      <details
+        open={
+          c.history?.kind === "map" ||
+          !!(c.source || c.author || c.reference || c.url)
+        }
+      >
         <summary>Sources et références</summary>
         {field("source", "Titre de la source")}
         {field("author", "Auteur")}
@@ -234,7 +249,7 @@ export function Add({
     wait(true);
     fail("");
     try {
-      const values = parse(value);
+      const values = parse(value, true);
       await checkImages(values);
       preview(values);
     } catch (e) {
@@ -259,6 +274,7 @@ export function Add({
             )
               submit([c]);
           } else {
+            fail("");
             preview(list.map((v, i) => (i === index ? c : v)));
             edit(-1);
           }
@@ -289,7 +305,9 @@ export function Add({
               </strong>
             )}
             <h3>{c.title}</h3>
-            {c.image && <img src={c.image} alt="" />}
+            {c.history?.kind !== "map" && c.image && (
+              <img src={c.image} alt="" />
+            )}
             <p>{c.content}</p>
             <Visual card={c} />
             <details className="previewData">
@@ -422,7 +440,7 @@ export function Add({
           target="_blank"
           rel="noopener"
         >
-          Explorer les graphiques et diagrammes
+          Explorer les graphiques, diagrammes et frises
         </a>
       )}
       <button className="outline" onClick={() => mode(true)}>

@@ -834,3 +834,148 @@ dialog.zoom {
     margin: 0 12px 14px;
   }
 }
+.chronology {
+  list-style: none;
+  margin: 0 0 0 7px;
+  padding: 0;
+}
+.chronology li {
+  position: relative;
+  padding: 0 0 21px 22px;
+}
+.chronology li:last-child {
+  padding-bottom: 0;
+}
+.chronology li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: -10px;
+  left: 0;
+  width: 2px;
+  background: var(--line);
+}
+.chronology li::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--soft);
+}
+.chronology strong,
+.historyMap strong,
+.graphPeriod,
+.timeScale {
+  display: block;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.chronology b,
+.subjects b {
+  display: block;
+}
+.chronology p,
+.comparison p,
+.parallel p,
+.historyMap p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin-top: 4px;
+}
+.graphPeriod {
+  text-align: center;
+  margin-bottom: 8px;
+}
+.parallel .timeScale {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  font-size: 13px;
+}
+.timeScale span:last-child {
+  text-align: right;
+}
+.timeTrack {
+  height: 11px;
+  background: var(--tag);
+  border-radius: 5px;
+  position: relative;
+  margin: 12px 0 6px;
+}
+.timeSegment {
+  height: 100%;
+  background: var(--accent);
+  min-width: 2px;
+  border-radius: 5px;
+  position: absolute;
+}
+.timeTrack i {
+  position: absolute;
+  top: -4px;
+  height: 19px;
+  width: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--card);
+}
+.parallel section:nth-of-type(even) .timeSegment {
+  background: #a7602a;
+}
+.dark .parallel section:nth-of-type(even) .timeSegment {
+  background: #f5b77f;
+}
+.parallel section,
+.comparison section {
+  margin: 16px 0;
+}
+.comparison .subjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.subjects > div {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--tag);
+  min-width: 0;
+}
+.subjects b {
+  color: var(--accent);
+}
+.mapFrame {
+  overflow: auto;
+  max-height: 65dvh;
+  border-radius: 13px;
+  margin: 10px 0;
+}
+.visual .mapFrame img {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  display: block;
+}
+.visual .mapFrame .mapZoom {
+  width: 200%;
+}
+.historyMap small {
+  margin-top: 8px;
+}
+.meta time {
+  flex-shrink: 0;
+  line-height: 1.3;
+}
+.meta time small {
+  font-size: 11px;
+}
+.meta button:first-child {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  text-align: left;
+}

@@ -1,3 +1,4 @@
+import { historyText, span } from "./history-model";
 import {
   Component,
   lazy,
@@ -11,20 +12,33 @@ import { Expand, X } from "lucide-react";
 import type { Card } from "./model";
 const Plot = lazy(() => import("./Plot"));
 const DiagramView = lazy(() => import("./Diagram"));
-type Source = Pick<Card, "chart" | "diagram" | "title">;
+const HistoryView = lazy(() => import("./HistoryView"));
+type Source = Pick<
+  Card,
+  "history" | "image" | "source" | "url" | "chart" | "diagram" | "title"
+>;
 
 export function describe(c: Source) {
+  if (c.history) return historyText(c.history);
   const v = c.chart,
     d = c.diagram;
   if (d) {
-    const names = new Map(d.nodes.map((n) => [n.id, n.label]));
-    return d.edges
-      .map((e) =>
-        [names.get(e.from), e.label, names.get(e.to)]
-          .filter(Boolean)
-          .join(" → "),
-      )
-      .join("\n");
+    const names = new Map(
+      d.nodes.map((n) => [
+        n.id,
+        n.label + (n.period ? " · " + span(n.period) : ""),
+      ]),
+    );
+    return (
+      (d.period ? span(d.period) + "\n" : "") +
+      d.edges
+        .map((e) =>
+          [names.get(e.from), e.label, names.get(e.to)]
+            .filter(Boolean)
+            .join(" → "),
+        )
+        .join("\n")
+    );
   }
   if (!v) return "";
   if (Array.isArray(v)) return v.map((r) => r.join(" · ")).join("\n");
@@ -79,7 +93,7 @@ export function Visual({ card }: { card: Source }) {
   const { chart, diagram } = card;
   const legacy = Array.isArray(chart);
   const v = legacy ? undefined : chart;
-  const meta = diagram || v;
+  const meta = card.history || diagram || v;
   useEffect(() => {
     if (!ref.current || !meta) return;
     // Reserve the last measured height when releasing off-screen canvases.
@@ -94,14 +108,21 @@ export function Visual({ card }: { card: Source }) {
     watch.observe(ref.current);
     return () => watch.disconnect();
   }, [meta]);
-  if (!chart && !diagram) return null;
+  if (!chart && !diagram && !card.history) return null;
   const draw = (large: boolean) => (
     <RenderGuard key={meta?.kind}>
       <Suspense fallback={<small>Chargement…</small>}>
-        {legacy ? (
+        {card.history ? (
+          <HistoryView v={card.history} card={card} large={large} />
+        ) : legacy ? (
           <Legacy rows={chart} />
         ) : diagram ? (
-          <DiagramView d={diagram} large={large} />
+          <>
+            {diagram.period && (
+              <strong className="graphPeriod">{span(diagram.period)}</strong>
+            )}
+            <DiagramView d={diagram} large={large} />
+          </>
         ) : v ? (
           <Plot v={v} large={large} />
         ) : null}

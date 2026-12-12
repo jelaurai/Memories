@@ -1,3 +1,4 @@
+import { span } from "./history-model";
 import { Graph, layout, type Point } from "@dagrejs/dagre";
 import { useId, useMemo } from "react";
 import type { Diagram } from "./visual-model";
@@ -44,6 +45,7 @@ function position(d: Diagram) {
   });
   for (const n of d.nodes) {
     const lines = wrap(n.label, 17);
+    if (n.period) lines.push(...wrap(span(n.period), 17));
     g.setNode("n:" + n.id, {
       width: 155,
       height: Math.max(46, lines.length * 19 + 20),

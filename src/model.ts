@@ -1,3 +1,4 @@
+import { historyVisual, historyInstructions } from "./history-model.ts";
 import { advanced, diagram, visualInstructions } from "./visual-model.ts";
 import { z } from "zod";
 z.config(z.locales.fr());
@@ -12,6 +13,7 @@ export const labels = {
   diagram: "Diagramme",
   table: "Tableau",
   timeline: "Chronologie",
+  history: "Histoire",
 };
 export function day(offset = 0, base = new Date()) {
   const d = new Date(base);
@@ -30,7 +32,7 @@ const picture = z
     /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/,
     "Image invalide",
   );
-export const card = z
+const draftCard = z
   .strictObject({
     type: z.enum(
       Object.keys(labels) as [keyof typeof labels, ...(keyof typeof labels)[]],
@@ -49,6 +51,7 @@ export const card = z
     reference: str.optional(),
     image: picture.optional(),
     choices: z.array(str).min(2).optional(),
+    history: historyVisual.optional(),
     diagram: diagram.optional(),
     chart: z
       .union(
@@ -81,19 +84,34 @@ export const card = z
         : c.choices
     )
       fail("Vérifiez les choix du QCM et la réponse exacte.");
-    for (const k of ["diagram", "chart", "table", "timeline"] as const)
+    for (const k of [
+      "history",
+      "diagram",
+      "chart",
+      "table",
+      "timeline",
+    ] as const)
       if ((c.type === k) !== !!c[k])
         fail("Données incompatibles avec le format : " + k);
     if (c.table?.some((row) => row.length !== c.table![0].length))
       fail("Les lignes doivent avoir la même largeur.");
     if (c.type === "image" && !c.image) fail("Ajoutez une image.");
   });
+export const card = draftCard.superRefine((c, ctx) => {
+  if (c.history?.kind === "map" && (!c.source || !c.image))
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "Carte géographique : ajoutez une image locale et sa source dans Modifier.",
+    });
+});
 export type Card = z.output<typeof card>;
 export const batch = z.strictObject({
   version: z.literal(1),
   cards: z.array(card).min(1),
 });
-export function parse(text: string) {
+const previewBatch = batch.extend({ cards: z.array(draftCard).min(1) });
+export function parse(text: string, preview = false) {
   let raw;
   try {
     raw = JSON.parse(
@@ -104,7 +122,7 @@ export function parse(text: string) {
       "JSON illisible. Copiez le bloc complet, avec les accolades et les guillemets doubles.",
     );
   }
-  return validate(batch, raw).cards;
+  return validate(preview ? previewBatch : batch, raw).cards;
 }
 export function validate<T>(schema: z.ZodType<T>, raw: unknown): T {
   const r = schema.safeParse(raw);
@@ -294,4 +312,4 @@ export function initial(): Library {
   };
 }
 export const prompt = () =>
-  `Transforme mes notes en cartes Memories en français, sans inventer de faits ni de sources. Réponds uniquement avec un objet JSON {"version":1,"cards":[{"type":"text","title":"Titre","category":"Catégorie","tags":["Mot clé"],"learning_date":"${day()}","content":"Texte en Markdown simple","importance":3}]}. Une idée par carte. Respecte tous les champs de cet exemple, importance entière 1 à 5, date AAAA-MM-JJ (aujourd’hui si inconnue). Types text, quote, reflection, qa ou quiz. Ajoute si possible question et answer (chaînes obligatoires ensemble pour qa et quiz), pour quiz ajoute choices (liste de choix distincts dont un égal à answer). Autres types : table avec table:[[en-têtes],[valeurs]] en chaînes, timeline avec timeline:[[date,événement]] en chaînes. Facultatif : source, author, url (https), reference. Aucune chaîne vide, aucune autre clé. ${visualInstructions} Mes notes :`;
+  `Transforme mes notes en cartes Memories en français, sans inventer de faits ni de sources. Réponds uniquement avec un objet JSON {"version":1,"cards":[{"type":"text","title":"Titre","category":"Catégorie","tags":["Mot clé"],"learning_date":"${day()}","content":"Texte en Markdown simple","importance":3}]}. Une idée par carte. Respecte tous les champs de cet exemple, importance entière 1 à 5, date AAAA-MM-JJ (aujourd’hui si inconnue). Types text, quote, reflection, qa ou quiz. Ajoute si possible question et answer (chaînes obligatoires ensemble pour qa et quiz), pour quiz ajoute choices (liste de choix distincts dont un égal à answer). Autres types : table avec table:[[en-têtes],[valeurs]] en chaînes, timeline avec timeline:[[date,événement]] en chaînes. Facultatif : source, author, url (https), reference. Aucune chaîne vide, aucune autre clé. ${visualInstructions} ${historyInstructions} Mes notes :`;
