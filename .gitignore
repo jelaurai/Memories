@@ -41,3 +41,10 @@ app-example
 # generated native folders
 /ios
 /android
+.vite/
+*.memories.json
+.vercel/
+artifacts/
+.env
+.env.*
+!.env.example

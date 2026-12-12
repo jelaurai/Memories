@@ -1,0 +1,1528 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "cards": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "quote",
+              "qa",
+              "reflection",
+              "image",
+              "quiz",
+              "chart",
+              "diagram",
+              "table",
+              "timeline",
+              "history"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "learning_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "importance": {
+            "default": 3,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:"
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "image": {
+            "type": "string",
+            "pattern": "^data:image\\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$"
+          },
+          "choices": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "history": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "timeline",
+                      "biography"
+                    ]
+                  },
+                  "events": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "object",
+                          "properties": {
+                            "start": {
+                              "type": "object",
+                              "properties": {
+                                "year": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 999999
+                                },
+                                "era": {
+                                  "type": "string",
+                                  "enum": [
+                                    "BC",
+                                    "AD"
+                                  ]
+                                },
+                                "precision": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "circa",
+                                    "uncertain",
+                                    "circa_uncertain"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "year",
+                                "era"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "end": {
+                              "type": "object",
+                              "properties": {
+                                "year": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 999999
+                                },
+                                "era": {
+                                  "type": "string",
+                                  "enum": [
+                                    "BC",
+                                    "AD"
+                                  ]
+                                },
+                                "precision": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "circa",
+                                    "uncertain",
+                                    "circa_uncertain"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "year",
+                                "era"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "start"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "detail": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "period",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "version",
+                  "kind",
+                  "events"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "parallel"
+                  },
+                  "tracks": {
+                    "minItems": 2,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "events": {
+                          "minItems": 1,
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "period": {
+                                "type": "object",
+                                "properties": {
+                                  "start": {
+                                    "type": "object",
+                                    "properties": {
+                                      "year": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 999999
+                                      },
+                                      "era": {
+                                        "type": "string",
+                                        "enum": [
+                                          "BC",
+                                          "AD"
+                                        ]
+                                      },
+                                      "precision": {
+                                        "type": "string",
+                                        "enum": [
+                                          "exact",
+                                          "circa",
+                                          "uncertain",
+                                          "circa_uncertain"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "year",
+                                      "era"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "end": {
+                                    "type": "object",
+                                    "properties": {
+                                      "year": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 999999
+                                      },
+                                      "era": {
+                                        "type": "string",
+                                        "enum": [
+                                          "BC",
+                                          "AD"
+                                        ]
+                                      },
+                                      "precision": {
+                                        "type": "string",
+                                        "enum": [
+                                          "exact",
+                                          "circa",
+                                          "uncertain",
+                                          "circa_uncertain"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "year",
+                                      "era"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "start"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "label": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "detail": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "period",
+                              "label"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "events"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "version",
+                  "kind",
+                  "tracks"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "comparison"
+                  },
+                  "subjects": {
+                    "minItems": 2,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "period": {
+                          "type": "object",
+                          "properties": {
+                            "start": {
+                              "type": "object",
+                              "properties": {
+                                "year": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 999999
+                                },
+                                "era": {
+                                  "type": "string",
+                                  "enum": [
+                                    "BC",
+                                    "AD"
+                                  ]
+                                },
+                                "precision": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "circa",
+                                    "uncertain",
+                                    "circa_uncertain"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "year",
+                                "era"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "end": {
+                              "type": "object",
+                              "properties": {
+                                "year": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 999999
+                                },
+                                "era": {
+                                  "type": "string",
+                                  "enum": [
+                                    "BC",
+                                    "AD"
+                                  ]
+                                },
+                                "precision": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "circa",
+                                    "uncertain",
+                                    "circa_uncertain"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "year",
+                                "era"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "start"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "rows": {
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "aspect": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "values": {
+                          "minItems": 2,
+                          "maxItems": 8,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "aspect",
+                        "values"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "version",
+                  "kind",
+                  "subjects",
+                  "rows"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "map"
+                  },
+                  "period": {
+                    "type": "object",
+                    "properties": {
+                      "start": {
+                        "type": "object",
+                        "properties": {
+                          "year": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 999999
+                          },
+                          "era": {
+                            "type": "string",
+                            "enum": [
+                              "BC",
+                              "AD"
+                            ]
+                          },
+                          "precision": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "circa",
+                              "uncertain",
+                              "circa_uncertain"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "year",
+                          "era"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "end": {
+                        "type": "object",
+                        "properties": {
+                          "year": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 999999
+                          },
+                          "era": {
+                            "type": "string",
+                            "enum": [
+                              "BC",
+                              "AD"
+                            ]
+                          },
+                          "precision": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "circa",
+                              "uncertain",
+                              "circa_uncertain"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "year",
+                          "era"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "start"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "caption": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "version",
+                  "kind",
+                  "period",
+                  "caption"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "diagram": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "number",
+                "const": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "flow",
+                  "hierarchy",
+                  "concept",
+                  "process",
+                  "cause",
+                  "family",
+                  "dynasty",
+                  "institutions"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "object",
+                    "properties": {
+                      "year": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999
+                      },
+                      "era": {
+                        "type": "string",
+                        "enum": [
+                          "BC",
+                          "AD"
+                        ]
+                      },
+                      "precision": {
+                        "type": "string",
+                        "enum": [
+                          "exact",
+                          "circa",
+                          "uncertain",
+                          "circa_uncertain"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "year",
+                      "era"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "end": {
+                    "type": "object",
+                    "properties": {
+                      "year": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999
+                      },
+                      "era": {
+                        "type": "string",
+                        "enum": [
+                          "BC",
+                          "AD"
+                        ]
+                      },
+                      "precision": {
+                        "type": "string",
+                        "enum": [
+                          "exact",
+                          "circa",
+                          "uncertain",
+                          "circa_uncertain"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "year",
+                      "era"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "start"
+                ],
+                "additionalProperties": false
+              },
+              "nodes": {
+                "minItems": 2,
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,31}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "period": {
+                      "type": "object",
+                      "properties": {
+                        "start": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999999
+                            },
+                            "era": {
+                              "type": "string",
+                              "enum": [
+                                "BC",
+                                "AD"
+                              ]
+                            },
+                            "precision": {
+                              "type": "string",
+                              "enum": [
+                                "exact",
+                                "circa",
+                                "uncertain",
+                                "circa_uncertain"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "era"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "end": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999999
+                            },
+                            "era": {
+                              "type": "string",
+                              "enum": [
+                                "BC",
+                                "AD"
+                              ]
+                            },
+                            "precision": {
+                              "type": "string",
+                              "enum": [
+                                "exact",
+                                "circa",
+                                "uncertain",
+                                "circa_uncertain"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "era"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "start"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "edges": {
+                "minItems": 1,
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,31}$"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,31}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "version",
+              "kind",
+              "nodes",
+              "edges"
+            ],
+            "additionalProperties": false
+          },
+          "chart": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "number",
+                        "const": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "legend": {
+                        "type": "boolean"
+                      },
+                      "tooltips": {
+                        "type": "boolean"
+                      },
+                      "labels": {
+                        "minItems": 1,
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "uniqueItems": true
+                      },
+                      "series": {
+                        "minItems": 1,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "values": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": -1000000000000000,
+                                "maximum": 1000000000000000
+                              }
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "values"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "xLabel": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "yLabel": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "yRange": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -1000000000000000,
+                            "maximum": 1000000000000000
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -1000000000000000,
+                            "maximum": 1000000000000000
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "horizontal",
+                          "bar",
+                          "line",
+                          "area",
+                          "stacked"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "labels",
+                      "series",
+                      "kind"
+                    ],
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "kind": {
+                              "const": "stacked"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "series": {
+                              "minItems": 2
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "number",
+                        "const": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "legend": {
+                        "type": "boolean"
+                      },
+                      "tooltips": {
+                        "type": "boolean"
+                      },
+                      "labels": {
+                        "minItems": 1,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "uniqueItems": true
+                      },
+                      "series": {
+                        "minItems": 1,
+                        "maxItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "values": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000000000000
+                              },
+                              "contains": {
+                                "exclusiveMinimum": 0
+                              }
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "values"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "pie",
+                          "donut"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "labels",
+                      "series",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "number",
+                        "const": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "legend": {
+                        "type": "boolean"
+                      },
+                      "tooltips": {
+                        "type": "boolean"
+                      },
+                      "labels": {
+                        "minItems": 3,
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "uniqueItems": true
+                      },
+                      "series": {
+                        "minItems": 1,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "values": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": -1000000000000000,
+                                "maximum": 1000000000000000
+                              }
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "values"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "radar"
+                      },
+                      "yRange": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -1000000000000000,
+                            "maximum": 1000000000000000
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -1000000000000000,
+                            "maximum": 1000000000000000
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "labels",
+                      "series",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "number",
+                        "const": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "legend": {
+                        "type": "boolean"
+                      },
+                      "tooltips": {
+                        "type": "boolean"
+                      },
+                      "xLabel": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "yLabel": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "yRange": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -1000000000000000,
+                            "maximum": 1000000000000000
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -1000000000000000,
+                            "maximum": 1000000000000000
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "scatter"
+                      },
+                      "xRange": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -1000000000000000,
+                            "maximum": 1000000000000000
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -1000000000000000,
+                            "maximum": 1000000000000000
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "series": {
+                        "minItems": 1,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "values": {
+                              "minItems": 1,
+                              "maxItems": 500,
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -1000000000000000,
+                                    "maximum": 1000000000000000
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -1000000000000000,
+                                    "maximum": 1000000000000000
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "values"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "kind",
+                      "series"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            ]
+          },
+          "table": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "timeline": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "category",
+          "tags",
+          "learning_date",
+          "content"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "question": [
+            "answer"
+          ],
+          "answer": [
+            "question"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "quiz"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "choices"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "choices"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "history"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "history"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "history"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "chart"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "chart"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "chart"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "table"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "table"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "table"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "diagram"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "diagram"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "diagram"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "timeline"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "timeline"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "timeline"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "qa",
+                    "quiz"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "question",
+                "answer"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "image"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "image"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "history"
+              ],
+              "properties": {
+                "history": {
+                  "properties": {
+                    "kind": {
+                      "const": "map"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "image",
+                "source"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "cards"
+  ],
+  "additionalProperties": false,
+  "title": "Memories 1.2 · Import de publications V1",
+  "description": "Les règles sémantiques supplémentaires sont contrôlées par Memories. Transforme mes notes en publications Memories en français. Une idée par carte. Ne fabrique ni faits, ni chiffres, ni sources. Rends uniquement un objet JSON valide de cette forme :\n{\"version\":1,\"cards\":[{\"type\":\"text\",\"title\":\"Titre\",\"category\":\"Catégorie\",\"tags\":[\"Mot clé\"],\"learning_date\":\"AAAA-MM-JJ\",\"content\":\"Texte en Markdown simple\",\"importance\":3}]}\nAu moins une carte. Obligatoires : type, title, category, tags (liste éventuellement vide de textes), learning_date (AAAA-MM-JJ, date d’apprentissage donnée ou date du jour) et content (texte, même pour un visuel). Facultatifs : importance (entier 1 à 5, défaut 3), question et answer (toujours ensemble), source, author, url HTTP ou HTTPS, reference. Omettre les champs inconnus ou vides. Aucun identifiant, aucune clé supplémentaire.\nTypes simples : text, quote, reflection. Pour qa et quiz, question et answer obligatoires. Pour quiz uniquement, ajoute choices (au moins deux textes distincts dont un égal exactement à answer). Pour table, ajoute table, au moins deux lignes non vides de même longueur (tableaux de textes, en-têtes inclus). Pour timeline libre, ajoute timeline, liste non vide de paires [date en texte,événement en texte]. Le champ image est facultatif pour tout type et obligatoire pour le type image : uniquement une véritable image locale JPEG, PNG, GIF ou WebP encodée en URL de données base64. Ne génère pas de base64. Sans image fournie, préfère une carte textuelle à illustrer manuellement, sauf pour un brouillon map.\n\nNe crée, ne complète et n’estime aucune donnée numérique. Si les chiffres nécessaires manquent, utilise une carte textuelle.\nPour type chart, ajoute chart sous forme de liste non vide de paires [libellé,nombre positif ou nul] pour les barres classiques ou d’objet {version:1,kind,labels,series}. labels : 1 à 100 textes distincts. series : 1 à 8 objets {name,values}, noms distincts, values : tableau contenant un nombre signé par libellé (valeur absolue ≤ 10^15). kind : horizontal, bar, line, area, stacked (au moins deux séries), pie ou donut (une série, 1 à 8 parts non négatives de total positif), radar (3 à 12 axes) ou scatter (omettre labels et utiliser 1 à 500 couples [x,y] numériques par série). Facultatif : title, unit, legend et tooltips (deux booléens), xLabel et yLabel (sauf pie, donut, radar), yRange [min,max] croissant pour les valeurs sauf pie et donut, xRange pour scatter uniquement.\nPour type diagram, ajoute diagram : {version:1,kind,nodes,edges}, title facultatif. kind : flow, hierarchy, concept, process, cause, family, dynasty ou institutions. 2 à 30 nodes {id,label}, id unique de 1 à 32 caractères ASCII commençant par une lettre, puis lettres, chiffres, - ou _. 1 à 60 edges {from,to,label} entre identifiants distincts, label facultatif. Relie tous les éléments sans répéter de lien et sans lien d’un élément vers lui-même. Hiérarchie : une racine, un parent par autre nœud. Textes des graphiques avancés et diagrammes : 1 à 100 caractères. Aucun code, HTML ou SVG. Utilise des clés entre guillemets doubles dans tout le JSON.\n\nHistoire : learning_date désigne uniquement le jour où je l’ai appris. Pour toute période historique, emploie period={\"start\":{\"year\":44,\"era\":\"BC\"}} avec end facultatif de même forme. Année entière de 1 à 999999, jamais zéro, BC avant J.-C., AD après. Pour chaque date, precision facultative : exact, circa (vers), uncertain (incertain) ou circa_uncertain. N’invente aucune date, ne présente pas une tradition comme un fait établi. Si la date manque, garde une carte textuelle.\nPour type history ajoute un objet history contenant version:1, kind et éventuellement title. Selon kind ajoute uniquement :\n- timeline ou biography : events, liste de 1 à 100 objets {period,label,detail facultatif}.\n- parallel : tracks, liste de 2 à 8 objets {name,events} aux noms distincts, mêmes règles pour events.\n- comparison : subjects, liste de 2 à 8 objets {name,period facultatif} aux noms distincts, et rows, 1 à 30 objets {aspect,values}, values contient un texte par sujet dans le même ordre.\n- map : period et caption. Donne la source réelle de la carte dans source au niveau de la carte Memories. Laisse-moi joindre l’image locale dans l’aperçu. Sans source connue, demande-la avant de produire le JSON.\nPour type diagram utilise aussi les kinds family (parent vers enfant, deux parents possibles), dynasty (filiation ou succession, préciser les liens), institutions (pouvoirs et fonctions) et cause (enchaînement historique). Les diagrammes et chaque élément de nodes acceptent period facultatif. Pas de cycles familiaux ou dynastiques. Ne confonds pas les règnes et les vies. Utilise uniquement des informations fournies.\nLes 24 exemples de la galerie regroupent les 9 graphiques avancés, les barres classiques V1, les 5 diagrammes généraux, les 5 formats history et les 4 diagrammes historiques (dont cause avec une période). Choisis le format pertinent. Un seul champ de données spécifique par carte, du même nom que le type, sauf choices pour quiz."
+}
