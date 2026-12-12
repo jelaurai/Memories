@@ -311,5 +311,13 @@ export function initial(): Library {
     cards: examples.map((c, i) => ({ ...create(c, true), fav: i === 1 })),
   };
 }
-export const prompt = () =>
-  `Transforme mes notes en cartes Memories en français, sans inventer de faits ni de sources. Réponds uniquement avec un objet JSON {"version":1,"cards":[{"type":"text","title":"Titre","category":"Catégorie","tags":["Mot clé"],"learning_date":"${day()}","content":"Texte en Markdown simple","importance":3}]}. Une idée par carte. Respecte tous les champs de cet exemple, importance entière 1 à 5, date AAAA-MM-JJ (aujourd’hui si inconnue). Types text, quote, reflection, qa ou quiz. Ajoute si possible question et answer (chaînes obligatoires ensemble pour qa et quiz), pour quiz ajoute choices (liste de choix distincts dont un égal à answer). Autres types : table avec table:[[en-têtes],[valeurs]] en chaînes, timeline avec timeline:[[date,événement]] en chaînes. Facultatif : source, author, url (https), reference. Aucune chaîne vide, aucune autre clé. ${visualInstructions} ${historyInstructions} Mes notes :`;
+export const prompt = (today = day()) =>
+  `Transforme mes notes en publications Memories en français. Une idée par carte. Ne fabrique ni faits, ni chiffres, ni sources. Rends uniquement un objet JSON valide de cette forme :
+{"version":1,"cards":[{"type":"text","title":"Titre","category":"Catégorie","tags":["Mot clé"],"learning_date":"${today}","content":"Texte en Markdown simple","importance":3}]}
+Au moins une carte. Obligatoires : type, title, category, tags (liste éventuellement vide de textes), learning_date (AAAA-MM-JJ, date d’apprentissage donnée ou date du jour) et content (texte, même pour un visuel). Facultatifs : importance (entier 1 à 5, défaut 3), question et answer (toujours ensemble), source, author, url HTTP ou HTTPS, reference. Omettre les champs inconnus ou vides. Aucun identifiant, aucune clé supplémentaire.
+Types simples : text, quote, reflection. Pour qa et quiz, question et answer obligatoires. Pour quiz uniquement, ajoute choices (au moins deux textes distincts dont un égal exactement à answer). Pour table, ajoute table, au moins deux lignes non vides de même longueur (tableaux de textes, en-têtes inclus). Pour timeline libre, ajoute timeline, liste non vide de paires [date en texte,événement en texte]. Le champ image est facultatif pour tout type et obligatoire pour le type image : uniquement une véritable image locale JPEG, PNG, GIF ou WebP encodée en URL de données base64. Ne génère pas de base64. Sans image fournie, préfère une carte textuelle à illustrer manuellement, sauf pour un brouillon map.
+${visualInstructions}
+${historyInstructions}
+Les 24 exemples de la galerie regroupent les 9 graphiques avancés, les barres classiques V1, les 5 diagrammes généraux, les 5 formats history et les 4 diagrammes historiques (dont cause avec une période). Choisis le format pertinent. Un seul champ de données spécifique par carte, du même nom que le type, sauf choices pour quiz.
+Mes notes :
+`;

@@ -1,16 +1,16 @@
-# Memories 1.1 · Graphiques et diagrammes
+# Memories 1.2.0 · Graphiques et diagrammes
 
 ## Essayer sans toucher à ses cartes
 
-Dans **Ajouter**, choisir **Explorer les graphiques et diagrammes**. La galerie indépendante contient les quinze exemples. Le menu filtre par forme, la lune change le thème et **Agrandir** ouvre une vue détaillée. Les graphiques répondent au toucher ou au survol si les infobulles sont activées. **Données** et **Relations** donnent le détail en texte. La galerie ne lit ni n’écrit les connaissances personnelles.
+Dans **Ajouter**, choisir **Explorer les graphiques, diagrammes et frises**. La galerie indépendante contient les quinze exemples de ce guide et neuf exemples historiques. Le menu filtre par forme, la lune change le thème et **Agrandir** ouvre une vue détaillée. Les graphiques répondent au toucher ou au survol si les infobulles sont activées. **Données** et **Relations** donnent le détail en texte. La galerie ne lit ni n’écrit les connaissances personnelles.
 
-Pour essayer une seule carte, ouvrir **JSON à importer** sous le visuel de la galerie. Copier le bloc entier dans **Ajouter**, choisir **Prévisualiser**, puis vérifier avant de confirmer. Le [fichier des exemples](../public/visualisations.json) permet aussi de tester toutes les cartes ensemble. Leur date d’apprentissage est une date de démonstration modifiable. Dans l’éditeur manuel, coller uniquement la valeur du champ chart ou diagram dans **Données JSON**.
+Pour essayer une seule carte, ouvrir **JSON à importer** sous le visuel de la galerie. Copier le bloc entier dans **Ajouter**, choisir **Prévisualiser**, puis vérifier avant de confirmer. Le [fichier des exemples](../public/visualisations.json) permet aussi de tester ces quinze cartes ensemble. Leur date d’apprentissage est une date de démonstration modifiable. Dans l’éditeur manuel, coller uniquement la valeur du champ chart ou diagram dans **Données JSON**.
 
 Pour utiliser ChatGPT, choisir **Copier le prompt pour ChatGPT**, puis ajouter ses propres notes et données. Vérifier les chiffres et les unités à la prévisualisation. Le validateur contrôle la structure, pas la vérité des faits. Memories ne fournit aucune valeur manquante.
 
 ## Enveloppe commune
 
-Le numéro de l’application est 1.1. La version du fichier d’import reste le nombre 1. Un lot contient au moins une carte. Les blocs Markdown délimités par trois accents graves sont acceptés. Tout champ inconnu ou toute carte invalide fait refuser le lot entier.
+Le numéro de l’application est 1.2.0. La version du fichier d’import reste le nombre 1. Un lot contient au moins une carte. Les blocs Markdown délimités par trois accents graves sont acceptés. Tout champ inconnu ou toute carte invalide fait refuser le lot entier.
 
 ```json
 {

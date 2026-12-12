@@ -2,6 +2,8 @@
 
 Un fil privé pour retrouver ce que vous apprenez. L’application fonctionne en français, sans compte, publicité, connexion à une IA ou abonnement.
 
+[Référence à joindre à ChatGPT](docs/ChatGPT-Memories.md) · [Schéma JSON](docs/import.schema.json) · [Sauvegardes et migrations](docs/donnees.md) · [Préparation Vercel](docs/production.md) · [Versions](CHANGELOG.md)
+
 ## Première utilisation
 
 1. Sur iPhone, ouvrez l’adresse HTTPS de l’application dans Safari. Touchez **Partager**, puis **Sur l’écran d’accueil** et **Ajouter**. Ouvrez l’icône Memories en ligne une première fois avant de passer hors ligne. Commencez à saisir vos cartes dans cette version installée. Le stockage peut être distinct de celui de Safari.
@@ -80,9 +82,9 @@ Dérivé de DoomStudy, copyright © 2026 Jalal Fatouaki. Licence MIT originale c
 
 Avec la prévisualisation de production en cours sur le port 4173, exécuter `npm run test:mobile` dans un deuxième terminal. Le test emploie Chromium dans un profil temporaire indépendant à 390 × 844 pixels. Définir CHROMIUM_PATH si Chromium se trouve ailleurs que dans /usr/bin/chromium. Ce contrôle ne remplace pas une vérification sur Safari et iPhone.
 
-## Visualisations V1.1
+## Graphiques et diagrammes
 
-Consulter le [guide JSON](docs/visualisations.md) et les [quinze exemples importables](public/visualisations.json). Après compilation, ouvrir **Ajouter → Explorer les graphiques et diagrammes**. Le fichier autonome `dist/galerie.html` fonctionne également hors connexion et ne modifie aucune bibliothèque.
+Consulter le [guide JSON](docs/visualisations.md) et les [quinze exemples importables](public/visualisations.json). Après compilation, ouvrir **Ajouter → Explorer les graphiques, diagrammes et frises**. Le fichier autonome `artifacts/galerie.html` fonctionne également hors connexion et ne modifie aucune bibliothèque.
 
 Lancer `npm run lint`, `npm run typecheck`, `npm test` et `npm run build`. Avec la prévisualisation de production sur le port 4173, exécuter `npm run test:mobile` et `npm run test:visual`. Le second parcours teste l’import d’une ancienne sauvegarde, les vingt-quatre visuels sur mobile, le mode sombre, le rechargement hors connexion, la restauration dans un profil vierge et l’égalité des données réexportées.
 

@@ -227,13 +227,11 @@ try {
     .filter({ hasText: "ajoutez une image locale" })
     .waitFor();
   await click("Modifier");
-  await p
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "carte.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(image.split(",")[1], "base64"),
-    });
+  await p.locator("input[type=file]").setInputFiles({
+    name: "carte.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(image.split(",")[1], "base64"),
+  });
   await click("Enregistrer");
   await click("Importer les 1 cartes");
   await p.locator("article .historyMap img").waitFor();
@@ -256,7 +254,7 @@ async function sweepOneDocument() {
   gallery.on("request", (request) => {
     if (!request.url().startsWith("data:")) errors.push(request.url());
   });
-  await gallery.setContent(fs.readFileSync("dist/galerie.html", "utf8"));
+  await gallery.setContent(fs.readFileSync("artifacts/galerie.html", "utf8"));
   await gallery.locator("canvas").first().waitFor({ timeout: 5000 });
   for (const card of await gallery.locator("article").all()) {
     const block = card.locator(".visual");

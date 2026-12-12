@@ -3,6 +3,7 @@
   "short_name": "Memories",
   "lang": "fr",
   "start_url": "/",
+  "id": "/", "scope": "/", "orientation": "any",
   "display": "standalone",
   "background_color": "#fafaf7",
   "theme_color": "#175946",

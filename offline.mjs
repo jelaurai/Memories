@@ -1,21 +1,33 @@
-import { copyFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+
 copyFileSync("LICENSE", "dist/LICENSE.txt");
-import { readdirSync, writeFileSync } from "node:fs";
-const assets = [
-  "/",
-  ...readdirSync("dist", { recursive: true, withFileTypes: true })
-    .filter((f) => f.isFile())
-    .map((f) => f.parentPath.slice(4) + "/" + f.name),
-];
+const hash = (bytes) => createHash("sha256").update(bytes).digest("base64");
+const files = readdirSync("dist", { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile() && f.name !== "sw.js")
+  .map((f) => f.parentPath.slice(4) + "/" + f.name)
+  .sort();
+const entries = files.map((file) => [
+  file === "/index.html" ? "/" : file,
+  "sha256-" + hash(readFileSync("dist" + file)),
+]);
+const worker = readFileSync("src/worker.js", "utf8");
+const release = createHash("sha256")
+  .update(JSON.stringify(entries))
+  .update(worker)
+  .digest("hex")
+  .slice(0, 24);
 writeFileSync(
   "dist/sw.js",
-  `
-const name='memories-v1-${crypto.randomUUID()}'
-self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(${JSON.stringify(assets)}))))
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('memories-v1-')&&k!==name).map(k=>caches.delete(k)))).then(()=>clients.claim())))
-self.addEventListener('fetch',e=>{
- const url=new URL(e.request.url)
- if(url.origin===location.origin&&e.request.method==='GET')e.respondWith(caches.open(name).then(c=>c.match(e.request.mode==='navigate' && url.pathname!=='/galerie.html'?'/':e.request,{ignoreVary:true})).then(r=>r||fetch(e.request)))
-})
-`,
+  "const release=" +
+    JSON.stringify(release) +
+    ", entries=" +
+    JSON.stringify(entries) +
+    ";\n" +
+    worker,
 );

@@ -1,14 +1,14 @@
 import { openDB } from "idb";
 import { backup, initial, validate, type Library, type Card } from "./model";
 const db = openDB("memories", 1, {
-  upgrade(db) {
-    db.createObjectStore("library");
+  upgrade(db, oldVersion) {
+    if (oldVersion < 1) db.createObjectStore("library");
   },
 });
 let revision: string | undefined;
 export async function load() {
   const record = await (await db).get("library", "current");
-  if (!record) {
+  if (record === undefined) {
     const data = initial();
     await save(data);
     return data;
@@ -24,8 +24,10 @@ export async function save(data: Library) {
       "Bibliothèque modifiée dans une autre fenêtre. Rechargez avant de continuer.",
     );
   const next = crypto.randomUUID();
-  await tx.store.put({ revision: next, data }, "current");
-  await tx.done;
+  await Promise.all([
+    tx.store.put({ revision: next, data }, "current"),
+    tx.done,
+  ]);
   revision = next;
 }
 export async function checkImages(cards: Card[]) {

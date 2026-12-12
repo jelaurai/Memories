@@ -1,3 +1,4 @@
+import { Updates } from "./Updates";
 import { Visual, describe } from "./Visual";
 import { useState, useEffect, useRef, Fragment } from "react";
 import { createRoot } from "react-dom/client";
@@ -604,6 +605,11 @@ function App({ data }: { data: Library }) {
               </section>
             </div>
           )}
+          <Updates
+            settings={page === 5}
+            blocked={page === 2 || !!edit || !!test || !!failure}
+            saving={lock}
+          />
           {page === 5 && (
             <div className="stack">
               <section className="panel stack">
@@ -795,7 +801,7 @@ function App({ data }: { data: Library }) {
                         (c.image || (e.sample && c.category === "Culture")) && (
                           <img
                             className="cover"
-                            src={c.image || "/japon.png"}
+                            src={c.image || "/japon.webp"}
                             alt={c.title}
                           />
                         )}
@@ -980,7 +986,3 @@ load()
       </p>,
     ),
   );
-if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker
-    .register("/sw.js")
-    .catch(() => alert("Mode hors ligne indisponible."));

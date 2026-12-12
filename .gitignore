@@ -43,3 +43,8 @@ app-example
 /android
 .vite/
 *.memories.json
+.vercel/
+artifacts/
+.env
+.env.*
+!.env.example

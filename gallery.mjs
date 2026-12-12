@@ -1,11 +1,13 @@
 // One self-contained, read-only demonstration. No service worker or user storage.
 import { build } from "vite";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const bundle = await build({
+  configFile: false,
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
   publicDir: false,
   build: {
     write: false,
+    target: "safari16.4",
     assetsInlineLimit: Infinity,
     cssCodeSplit: false,
     lib: { entry: "src/gallery.tsx", name: "Memories", formats: ["iife"] },
@@ -38,8 +40,9 @@ const notices = packages
   )
   .join("\n\n");
 writeFileSync("dist/NOTICES.txt", notices);
+mkdirSync("artifacts", { recursive: true });
 const licenses = readFileSync("LICENSE", "utf8") + "\n" + notices;
 writeFileSync(
-  "dist/galerie.html",
+  "artifacts/galerie.html",
   `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Memories · Visualisations</title><style>${css.replace(/url\([^)]*hills.svg[^)]*\)/g, "none")}</style><div id="root"></div><script>${js.replace(/<\/script/gi, "<\\/script")}</script><!--${licenses.replaceAll("--", "—")}--></html>`,
 );

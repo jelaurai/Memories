@@ -1,0 +1,8 @@
+.vercel
+.expo
+.env*
+*.memories.json
+artifacts
+dist
+node_modules
+design
