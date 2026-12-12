@@ -1,0 +1,78 @@
+import { createRoot } from "react-dom/client";
+import { useState } from "react";
+import { Moon, Sun } from "lucide-react";
+import { Visual } from "./Visual";
+import { parse } from "./model";
+import raw from "../public/visualisations.json?raw";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/lora/latin-500.css";
+import "./style.css";
+
+const cards = parse(raw);
+const names = [
+  "Barres horizontales",
+  "Colonnes",
+  "Courbe",
+  "Aire",
+  "Secteurs",
+  "Anneau",
+  "Nuage de points",
+  "Radar",
+  "Barres empilées",
+  "Organigramme",
+  "Hiérarchie",
+  "Carte conceptuelle",
+  "Processus",
+  "Causes et effets",
+  "Format historique",
+];
+function Gallery() {
+  const [dark, theme] = useState(false);
+  const [selected, select] = useState("");
+  return (
+    <div className={dark ? "app dark" : "app"}>
+      <main style={{ width: "min(94%,680px)", margin: "auto" }}>
+        <div className="row spread head">
+          <h1>Memories</h1>
+          <button
+            aria-label={dark ? "Mode clair" : "Mode sombre"}
+            onClick={() => theme(!dark)}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+        </div>
+        <label style={{ marginBottom: 20 }}>
+          Explorer les visualisations
+          <select value={selected} onChange={(e) => select(e.target.value)}>
+            <option value="">Tous les exemples</option>
+            {names.map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+        {cards.map((c, i) =>
+          selected && selected !== names[i] ? null : (
+            <article key={c.title}>
+              <div className="body">
+                <small>
+                  {names[i]} · {c.category}
+                </small>
+                <h2>{c.title}</h2>
+                <p className="markdown">{c.content}</p>
+                <Visual card={c} />
+                <details className="previewData">
+                  <summary>JSON à importer</summary>
+                  <pre>
+                    {JSON.stringify({ version: 1, cards: [c] }, null, 2)}
+                  </pre>
+                </details>
+              </div>
+            </article>
+          ),
+        )}
+      </main>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<Gallery />);

@@ -1,3 +1,4 @@
+import { advanced, diagram, visualInstructions } from "./visual-model.ts";
 import { z } from "zod";
 z.config(z.locales.fr());
 export const labels = {
@@ -8,6 +9,7 @@ export const labels = {
   image: "Image",
   quiz: "QCM",
   chart: "Graphique",
+  diagram: "Diagramme",
   table: "Tableau",
   timeline: "Chronologie",
 };
@@ -47,9 +49,15 @@ export const card = z
     reference: str.optional(),
     image: picture.optional(),
     choices: z.array(str).min(2).optional(),
+    diagram: diagram.optional(),
     chart: z
-      .array(z.tuple([str, z.number().nonnegative()]))
-      .min(1)
+      .union(
+        [advanced, z.array(z.tuple([str, z.number().nonnegative()])).min(1)],
+        {
+          error:
+            "Graphique invalide. Vérifiez le format, les libellés et les valeurs de chaque série.",
+        },
+      )
       .optional(),
     table: z.array(z.array(str).min(1)).min(2).optional(),
     timeline: z
@@ -73,7 +81,7 @@ export const card = z
         : c.choices
     )
       fail("Vérifiez les choix du QCM et la réponse exacte.");
-    for (const k of ["chart", "table", "timeline"] as const)
+    for (const k of ["diagram", "chart", "table", "timeline"] as const)
       if ((c.type === k) !== !!c[k])
         fail("Données incompatibles avec le format : " + k);
     if (c.table?.some((row) => row.length !== c.table![0].length))
@@ -286,4 +294,4 @@ export function initial(): Library {
   };
 }
 export const prompt = () =>
-  `Transforme mes notes en cartes Memories en français, sans inventer de faits ni de sources. Réponds uniquement avec un objet JSON {"version":1,"cards":[{"type":"text","title":"Titre","category":"Catégorie","tags":["Mot clé"],"learning_date":"${day()}","content":"Texte en Markdown simple","importance":3}]}. Une idée par carte. Respecte tous les champs de cet exemple, importance entière 1 à 5, date AAAA-MM-JJ (aujourd’hui si inconnue). Types text, quote, reflection, qa ou quiz. Ajoute si possible question et answer (chaînes obligatoires ensemble pour qa et quiz), pour quiz ajoute choices (liste de choix distincts dont un égal à answer). Autres types : chart avec chart:[[libellé,nombre positif]], table avec table:[[en-têtes],[valeurs]] en chaînes, timeline avec timeline:[[date,événement]] en chaînes. Facultatif : source, author, url (https), reference. Aucune chaîne vide, aucune autre clé. Mes notes :`;
+  `Transforme mes notes en cartes Memories en français, sans inventer de faits ni de sources. Réponds uniquement avec un objet JSON {"version":1,"cards":[{"type":"text","title":"Titre","category":"Catégorie","tags":["Mot clé"],"learning_date":"${day()}","content":"Texte en Markdown simple","importance":3}]}. Une idée par carte. Respecte tous les champs de cet exemple, importance entière 1 à 5, date AAAA-MM-JJ (aujourd’hui si inconnue). Types text, quote, reflection, qa ou quiz. Ajoute si possible question et answer (chaînes obligatoires ensemble pour qa et quiz), pour quiz ajoute choices (liste de choix distincts dont un égal à answer). Autres types : table avec table:[[en-têtes],[valeurs]] en chaînes, timeline avec timeline:[[date,événement]] en chaînes. Facultatif : source, author, url (https), reference. Aucune chaîne vide, aucune autre clé. ${visualInstructions} Mes notes :`;

@@ -4,15 +4,20 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node offline.mjs",
+    "build": "tsc && vite build && node gallery.mjs && node offline.mjs",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "start": "vite",
-    "test:mobile": "node tests/mobile.mjs"
+    "test:mobile": "node tests/mobile.mjs",
+    "lint": "oxlint src tests offline.mjs gallery.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:visual": "node tests/visual-mobile.mjs"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/lora": "^5.3.1",
+    "chart.js": "^4.6.3",
     "idb": "^8.0.4",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
@@ -23,6 +28,7 @@
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "oxlint": "^1.97.0",
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2",

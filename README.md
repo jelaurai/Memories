@@ -1,4 +1,4 @@
-# Memories — N’oublie rien.
+# Memories 1.1 — N’oublie rien.
 
 Un fil privé pour retrouver ce que vous apprenez. L’application fonctionne en français, sans compte, publicité, connexion à une IA ou abonnement.
 
@@ -52,7 +52,8 @@ Le tableau cards doit contenir au moins une carte. Les six premiers champs de l�
 | qa | question et answer obligatoires |
 | quiz | question, answer et choices telles que ["Oui","Non"]. La réponse correspond exactement à un choix |
 | image | image obligatoire au format data URL base64 PNG, JPEG, WebP ou GIF. Ajout manuel conseillé. Une illustration est aussi possible sur tout autre format |
-| chart | chart comme [["Janvier",4],["Février",6]], valeurs positives ou nulles |
+| diagram | Diagramme décrit par des nœuds et des liens. Voir le guide des visualisations |
+| chart | Objet avancé ou chart comme [["Janvier",4],["Février",6]], valeurs positives ou nulles |
 | table | table comme [["Ville","Pays"],["Québec","Canada"]], lignes de même longueur, textes uniquement |
 | timeline | timeline comme [["2000","Début"],["2005","Fin"]] |
 
@@ -78,3 +79,9 @@ Dérivé de DoomStudy, copyright © 2026 Jalal Fatouaki. Licence MIT originale c
 ### Vérification du parcours mobile
 
 Avec la prévisualisation de production en cours sur le port 4173, exécuter `npm run test:mobile` dans un deuxième terminal. Le test emploie Chromium dans un profil temporaire indépendant à 390 × 844 pixels. Définir CHROMIUM_PATH si Chromium se trouve ailleurs que dans /usr/bin/chromium. Ce contrôle ne remplace pas une vérification sur Safari et iPhone.
+
+## Visualisations V1.1
+
+Consulter le [guide JSON](docs/visualisations.md) et les [quinze exemples importables](public/visualisations.json). Après compilation, ouvrir **Ajouter → Explorer les graphiques et diagrammes**. Le fichier autonome `dist/galerie.html` fonctionne également hors connexion et ne modifie aucune bibliothèque.
+
+Lancer `npm run lint`, `npm run typecheck`, `npm test` et `npm run build`. Avec la prévisualisation de production sur le port 4173, exécuter `npm run test:mobile` et `npm run test:visual`. Le second parcours teste l’import d’une ancienne sauvegarde, les quinze visuels sur mobile, le mode sombre, le rechargement hors connexion, la restauration dans un profil vierge et l’égalité des données réexportées.

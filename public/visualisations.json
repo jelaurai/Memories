@@ -1,0 +1,640 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "type": "chart",
+      "title": "Du triangle à l’hexagone",
+      "category": "Géométrie",
+      "content": "Le nom du polygone indique son nombre de côtés.",
+      "tags": [
+        "horizontal"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "horizontal",
+        "title": "Nombre de côtés",
+        "labels": [
+          "Triangle",
+          "Carré",
+          "Pentagone",
+          "Hexagone"
+        ],
+        "series": [
+          {
+            "name": "Côtés",
+            "values": [
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        ],
+        "yRange": [
+          0,
+          8
+        ],
+        "tooltips": true,
+        "legend": false
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Les mois du premier trimestre",
+      "category": "Calendrier",
+      "content": "Février gagne un jour lors des années bissextiles.",
+      "tags": [
+        "bar"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "bar",
+        "labels": [
+          "Janvier",
+          "Février",
+          "Mars"
+        ],
+        "series": [
+          {
+            "name": "2023",
+            "values": [
+              31,
+              28,
+              31
+            ]
+          },
+          {
+            "name": "2024",
+            "values": [
+              31,
+              29,
+              31
+            ]
+          }
+        ],
+        "unit": "jours",
+        "yRange": [
+          0,
+          35
+        ]
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Deux échelles de température",
+      "category": "Physique",
+      "content": "Une variation de 1 °C correspond à 1,8 °F. La conversion utilise F = 1,8 × C + 32.",
+      "tags": [
+        "line"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "line",
+        "title": "De Celsius à Fahrenheit",
+        "labels": [
+          "−25",
+          "−22,5",
+          "−20",
+          "−17,5",
+          "−15",
+          "−12,5",
+          "−10"
+        ],
+        "series": [
+          {
+            "name": "Fahrenheit",
+            "values": [
+              -13,
+              -8.5,
+              -4,
+              0.5,
+              5,
+              9.5,
+              14
+            ]
+          }
+        ],
+        "xLabel": "Celsius · °C",
+        "yLabel": "Fahrenheit",
+        "unit": "°F",
+        "yRange": [
+          -15,
+          15
+        ]
+      }
+    },
+    {
+      "type": "chart",
+      "title": "La surface du carré",
+      "category": "Géométrie",
+      "content": "Doubler la longueur du côté multiplie la surface par quatre.",
+      "tags": [
+        "area"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "area",
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "series": [
+          {
+            "name": "Aire",
+            "values": [
+              0,
+              1,
+              4,
+              9,
+              16,
+              25
+            ]
+          }
+        ],
+        "xLabel": "Côté (cm)",
+        "unit": "cm²"
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Les angles d’un triangle rectangle",
+      "category": "Géométrie",
+      "content": "Un triangle de 30°, 60° et 90° contient un angle droit. Les secteurs représentent les parts du total de 180°.",
+      "tags": [
+        "pie"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "pie",
+        "labels": [
+          "Angle A",
+          "Angle B",
+          "Angle droit"
+        ],
+        "series": [
+          {
+            "name": "Angle",
+            "values": [
+              30,
+              60,
+              90
+            ]
+          }
+        ],
+        "unit": "°"
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Une année de 365 jours",
+      "category": "Calendrier",
+      "content": "Répartition des jours par trimestre en 2023.",
+      "tags": [
+        "donut"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "donut",
+        "labels": [
+          "T1",
+          "T2",
+          "T3",
+          "T4"
+        ],
+        "series": [
+          {
+            "name": "Durée",
+            "values": [
+              90,
+              91,
+              92,
+              92
+            ]
+          }
+        ],
+        "unit": "j"
+      }
+    },
+    {
+      "type": "chart",
+      "title": "La droite et la parabole",
+      "category": "Mathématiques",
+      "content": "Pour x négatif, le carré reste positif. Les deux fonctions coïncident en 0 et en 1.",
+      "tags": [
+        "scatter"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "scatter",
+        "xLabel": "x",
+        "yLabel": "y",
+        "xRange": [
+          -3,
+          3
+        ],
+        "yRange": [
+          -3,
+          5
+        ],
+        "series": [
+          {
+            "name": "y = x",
+            "values": [
+              [
+                -2,
+                -2
+              ],
+              [
+                -1,
+                -1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          },
+          {
+            "name": "y = x²",
+            "values": [
+              [
+                -2,
+                4
+              ],
+              [
+                -1,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0.5,
+                0.25
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Deux solides réguliers",
+      "category": "Géométrie",
+      "content": "Le cube et l’octaèdre échangent leurs nombres de faces et de sommets.",
+      "tags": [
+        "radar"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "radar",
+        "labels": [
+          "Faces",
+          "Arêtes",
+          "Sommets"
+        ],
+        "series": [
+          {
+            "name": "Cube",
+            "values": [
+              6,
+              12,
+              8
+            ]
+          },
+          {
+            "name": "Octaèdre",
+            "values": [
+              8,
+              12,
+              6
+            ]
+          }
+        ],
+        "yRange": [
+          0,
+          12
+        ]
+      }
+    },
+    {
+      "type": "chart",
+      "title": "La structure des Écritures",
+      "category": "Théologie",
+      "content": "Nombre de livres selon le décompte usuel des canons protestant et catholique.",
+      "tags": [
+        "stacked"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": {
+        "version": 1,
+        "kind": "stacked",
+        "labels": [
+          "Protestant",
+          "Catholique"
+        ],
+        "series": [
+          {
+            "name": "Ancien Testament",
+            "values": [
+              39,
+              46
+            ]
+          },
+          {
+            "name": "Nouveau Testament",
+            "values": [
+              27,
+              27
+            ]
+          }
+        ],
+        "unit": "livres",
+        "yRange": [
+          0,
+          80
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "title": "Reconnaître un nombre pair",
+      "category": "Mathématiques",
+      "content": "Pour un entier, examinez le reste de la division par deux.",
+      "tags": [
+        "flow"
+      ],
+      "learning_date": "2026-12-12",
+      "diagram": {
+        "version": 1,
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Reste nul ?"
+          },
+          {
+            "id": "n1",
+            "label": "Entier pair"
+          },
+          {
+            "id": "n2",
+            "label": "Entier impair"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "label": "Oui"
+          },
+          {
+            "from": "n0",
+            "to": "n2",
+            "label": "Non"
+          }
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "title": "Les branches de la philosophie",
+      "category": "Philosophie",
+      "content": "Quelques domaines et leurs subdivisions.",
+      "tags": [
+        "hierarchy"
+      ],
+      "learning_date": "2026-12-12",
+      "diagram": {
+        "version": 1,
+        "kind": "hierarchy",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Philosophie"
+          },
+          {
+            "id": "n1",
+            "label": "Éthique"
+          },
+          {
+            "id": "n2",
+            "label": "Logique"
+          },
+          {
+            "id": "n3",
+            "label": "Éthique appliquée"
+          },
+          {
+            "id": "n4",
+            "label": "Éthique normative"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1"
+          },
+          {
+            "from": "n0",
+            "to": "n2"
+          },
+          {
+            "from": "n1",
+            "to": "n3"
+          },
+          {
+            "from": "n1",
+            "to": "n4"
+          }
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "title": "Le cycle de l’eau",
+      "category": "Sciences",
+      "content": "Trois réservoirs liés par les transformations et le mouvement de l’eau.",
+      "tags": [
+        "concept"
+      ],
+      "learning_date": "2026-12-12",
+      "diagram": {
+        "version": 1,
+        "kind": "concept",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Océan"
+          },
+          {
+            "id": "n1",
+            "label": "Atmosphère"
+          },
+          {
+            "id": "n2",
+            "label": "Continents"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1",
+            "label": "Évaporation"
+          },
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "Précipitations"
+          },
+          {
+            "from": "n2",
+            "to": "n0",
+            "label": "Ruissellement"
+          }
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "title": "Le travail de l’historien",
+      "category": "Histoire",
+      "content": "Une démarche possible pour étudier une source.",
+      "tags": [
+        "process"
+      ],
+      "learning_date": "2026-12-12",
+      "diagram": {
+        "version": 1,
+        "kind": "process",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Identifier la source"
+          },
+          {
+            "id": "n1",
+            "label": "Situer le contexte"
+          },
+          {
+            "id": "n2",
+            "label": "Croiser les récits"
+          },
+          {
+            "id": "n3",
+            "label": "Interpréter"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n1"
+          },
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "title": "La demande et les prix",
+      "category": "Économie",
+      "content": "À offre croissante inchangée, une hausse de la demande tend à augmenter le prix d’équilibre.",
+      "tags": [
+        "cause"
+      ],
+      "learning_date": "2026-12-12",
+      "diagram": {
+        "version": 1,
+        "kind": "cause",
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Hausse de la demande"
+          },
+          {
+            "id": "n1",
+            "label": "Offre inchangée"
+          },
+          {
+            "id": "n2",
+            "label": "Pression à la hausse sur le prix"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n0",
+            "to": "n2"
+          },
+          {
+            "from": "n1",
+            "to": "n2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Les unités de temps",
+      "category": "Mesures",
+      "content": "Durées exprimées en minutes. Exemple du format historique.",
+      "tags": [
+        "legacy"
+      ],
+      "learning_date": "2026-12-12",
+      "chart": [
+        [
+          "Quart d’heure",
+          15
+        ],
+        [
+          "Demi-heure",
+          30
+        ],
+        [
+          "Heure",
+          60
+        ]
+      ]
+    }
+  ]
+}

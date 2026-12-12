@@ -1,3 +1,4 @@
+import { Visual } from "./Visual";
 import { useState } from "react";
 import { Clipboard, Upload, Check, Pencil, TriangleAlert } from "lucide-react";
 import {
@@ -26,13 +27,15 @@ export function Editor({
     [error, fail] = useState(""),
     [tags, setTags] = useState(c.tags.join(", ")),
     [data, setData] = useState(
-      JSON.stringify(c.chart || c.table || c.timeline || c.choices || []),
+      JSON.stringify(
+        c.diagram || c.chart || c.table || c.timeline || c.choices || [],
+      ),
     ),
     [busy, wait] = useState(false);
   const extra =
     c.type === "quiz"
       ? "choices"
-      : ["chart", "table", "timeline"].includes(c.type)
+      : ["diagram", "chart", "table", "timeline"].includes(c.type)
         ? c.type
         : null;
   function field(
@@ -112,6 +115,7 @@ export function Editor({
               choices: undefined,
               table: undefined,
               chart: undefined,
+              diagram: undefined,
               timeline: undefined,
               type: e.target.value as Card["type"],
             });
@@ -133,7 +137,8 @@ export function Editor({
             (
               {
                 choices: '["Paris","Rome"]',
-                chart: '[["A",10]]',
+                chart: "Paires ou objet version 1",
+                diagram: "Objet version 1 avec nodes et edges",
                 timeline: '[["1900","Événement"]]',
                 table: '[["Ville"],["Paris"]]',
               } as Record<string, string>
@@ -286,18 +291,22 @@ export function Add({
             <h3>{c.title}</h3>
             {c.image && <img src={c.image} alt="" />}
             <p>{c.content}</p>
-            <pre>
-              {JSON.stringify(
-                {
-                  ...c,
-                  image: undefined,
-                  title: undefined,
-                  content: undefined,
-                },
-                null,
-                2,
-              )}
-            </pre>
+            <Visual card={c} />
+            <details className="previewData">
+              <summary>Détails JSON</summary>
+              <pre>
+                {JSON.stringify(
+                  {
+                    ...c,
+                    image: undefined,
+                    title: undefined,
+                    content: undefined,
+                  },
+                  null,
+                  2,
+                )}
+              </pre>
+            </details>
             <button
               onClick={() => {
                 edit(i);
@@ -406,6 +415,16 @@ export function Add({
           Prévisualiser
         </button>
       </section>
+      {import.meta.env.PROD && (
+        <a
+          className="outline galleryLink"
+          href="/galerie.html"
+          target="_blank"
+          rel="noopener"
+        >
+          Explorer les graphiques et diagrammes
+        </a>
+      )}
       <button className="outline" onClick={() => mode(true)}>
         <Pencil /> Créer une carte manuellement
       </button>

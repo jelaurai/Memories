@@ -1,3 +1,4 @@
+import { Visual, describe } from "./Visual";
 import { useState, useEffect, useRef, Fragment } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -124,18 +125,7 @@ function Body({ entry: e }: { entry: Entry }) {
           {c.content}
         </Markdown>
       </div>
-      {c.chart?.map(([key, v], i) => (
-        <div key={i}>
-          {key} · {v}
-          <div
-            className="bar"
-            style={{
-              width:
-                (100 * v) / Math.max(...c.chart!.map((r) => r[1]), 1) + "%",
-            }}
-          />
-        </div>
-      ))}
+      <Visual card={c} />
       {c.table && (
         <div className="table">
           <table>
@@ -346,9 +336,8 @@ function App({ data }: { data: Library }) {
       e.card.choices?.join(" / "),
       e.card.answer,
       e.card.table?.map((row) => row.join(" | ")).join("\n"),
-      (e.card.chart || e.card.timeline)
-        ?.map((row) => row.join(" — "))
-        .join("\n"),
+      describe(e.card),
+      e.card.timeline?.map((row) => row.join(" — ")).join("\n"),
       author,
       source,
       url,

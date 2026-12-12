@@ -15,7 +15,7 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAl
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('memories-v1-')&&k!==name).map(k=>caches.delete(k)))).then(()=>clients.claim())))
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url)
- if(url.origin===location.origin&&e.request.method==='GET')e.respondWith(caches.open(name).then(c=>c.match(e.request.mode==='navigate'?'/':e.request,{ignoreVary:true})).then(r=>r||fetch(e.request)))
+ if(url.origin===location.origin&&e.request.method==='GET')e.respondWith(caches.open(name).then(c=>c.match(e.request.mode==='navigate' && url.pathname!=='/galerie.html'?'/':e.request,{ignoreVary:true})).then(r=>r||fetch(e.request)))
 })
 `,
 );
