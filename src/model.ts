@@ -1,0 +1,289 @@
+import { z } from "zod";
+z.config(z.locales.fr());
+export const labels = {
+  text: "Texte",
+  quote: "Citation",
+  qa: "Question-réponse",
+  reflection: "Réflexion",
+  image: "Image",
+  quiz: "QCM",
+  chart: "Graphique",
+  table: "Tableau",
+  timeline: "Chronologie",
+};
+export function day(offset = 0, base = new Date()) {
+  const d = new Date(base);
+  d.setDate(d.getDate() + offset);
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+const str = z.string().trim().min(1);
+const date = z.iso.date();
+const picture = z
+  .string()
+  .regex(
+    /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/,
+    "Image invalide",
+  );
+export const card = z
+  .strictObject({
+    type: z.enum(
+      Object.keys(labels) as [keyof typeof labels, ...(keyof typeof labels)[]],
+    ),
+    title: str,
+    category: str,
+    tags: z.array(str),
+    learning_date: date,
+    content: str,
+    question: str.optional(),
+    answer: str.optional(),
+    importance: z.number().int().min(1).max(5).default(3),
+    source: str.optional(),
+    author: str.optional(),
+    url: z.url({ protocol: /^https?$/ }).optional(),
+    reference: str.optional(),
+    image: picture.optional(),
+    choices: z.array(str).min(2).optional(),
+    chart: z
+      .array(z.tuple([str, z.number().nonnegative()]))
+      .min(1)
+      .optional(),
+    table: z.array(z.array(str).min(1)).min(2).optional(),
+    timeline: z
+      .array(z.tuple([str, str]))
+      .min(1)
+      .optional(),
+  })
+  .superRefine((c, ctx) => {
+    function fail(message: string) {
+      ctx.addIssue({ code: "custom", message });
+    }
+    if (
+      (c.question || c.answer || ["qa", "quiz"].includes(c.type)) &&
+      !(c.question && c.answer)
+    )
+      fail("Question et réponse requises ensemble.");
+    if (
+      c.type === "quiz"
+        ? !c.choices?.includes(c.answer || "") ||
+          new Set(c.choices).size !== c.choices.length
+        : c.choices
+    )
+      fail("Vérifiez les choix du QCM et la réponse exacte.");
+    for (const k of ["chart", "table", "timeline"] as const)
+      if ((c.type === k) !== !!c[k])
+        fail("Données incompatibles avec le format : " + k);
+    if (c.table?.some((row) => row.length !== c.table![0].length))
+      fail("Les lignes doivent avoir la même largeur.");
+    if (c.type === "image" && !c.image) fail("Ajoutez une image.");
+  });
+export type Card = z.output<typeof card>;
+export const batch = z.strictObject({
+  version: z.literal(1),
+  cards: z.array(card).min(1),
+});
+export function parse(text: string) {
+  let raw;
+  try {
+    raw = JSON.parse(
+      text.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1"),
+    );
+  } catch {
+    throw Error(
+      "JSON illisible. Copiez le bloc complet, avec les accolades et les guillemets doubles.",
+    );
+  }
+  return validate(batch, raw).cards;
+}
+export function validate<T>(schema: z.ZodType<T>, raw: unknown): T {
+  const r = schema.safeParse(raw);
+  if (!r.success)
+    throw Error(
+      r.error.issues
+        .map(
+          (i) =>
+            i.path
+              .map((p) =>
+                typeof p === "number"
+                  ? p + 1
+                  : String(p).replace("cards", "Carte"),
+              )
+              .join(" › ") +
+            " : " +
+            i.message,
+        )
+        .join("\n"),
+    );
+  return r.data;
+}
+export const scores = [
+  "Oublié",
+  "Partiellement retenu",
+  "Bien retenu",
+] as const;
+const entry = z.strictObject({
+  id: z.uuid(),
+  card,
+  fav: z.boolean(),
+  sample: z.boolean(),
+  due: date,
+  stage: z.int().min(0).max(6),
+  history: z.array(z.strictObject({ date, score: z.enum(scores) })),
+});
+export type Entry = z.infer<typeof entry>;
+const weight = z.int().min(0).max(100);
+export const backup = z
+  .strictObject({
+    format: z.literal("memories"),
+    version: z.literal(1),
+    weights: z.tuple([weight, weight, weight, weight]),
+    dark: z.boolean(),
+    cards: z.array(entry),
+  })
+  .refine(
+    (s) => new Set(s.cards.map((c) => c.id)).size === s.cards.length,
+    "Identifiants en double",
+  );
+export type Library = z.infer<typeof backup>;
+export function create(card: Card, sample = false): Entry {
+  return {
+    id: crypto.randomUUID(),
+    card,
+    fav: false,
+    sample,
+    due: day(1, new Date(card.learning_date + "T12:00")),
+    stage: 0,
+    history: [],
+  };
+}
+export function review(e: Entry, score: (typeof scores)[number]): Entry {
+  const stage =
+    score === scores[0]
+      ? 0
+      : score === scores[1]
+        ? Math.max(0, e.stage - 1)
+        : Math.min(6, e.stage + 1);
+  return {
+    ...e,
+    stage,
+    due: day([1, 1, 3, 7, 14, 30, 90][stage]),
+    history: [...e.history, { date: day(), score }],
+  };
+}
+export function duplicate(a: Card, b: Card) {
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  return norm(a.title) === norm(b.title) || norm(a.content) === norm(b.content);
+}
+// Weighted deficit scheduling with overlapping pools and one appearance per ID.
+export function feed(cards: Entry[], weights: number[]) {
+  const sorted = [...cards].sort((a, b) =>
+    b.card.learning_date.localeCompare(a.card.learning_date),
+  );
+  const recent = sorted.filter((e) => e.card.learning_date >= day(-7));
+  const pools = [
+    recent,
+    sorted
+      .filter((e) => e.due <= day())
+      .sort((a, b) => a.due.localeCompare(b.due)),
+    sorted.filter((e) => e.card.learning_date < day(-7)).reverse(),
+    sorted.filter((e) => e.fav),
+  ];
+  const seen = new Set<string>(),
+    credit = [0, 0, 0, 0],
+    pos = [0, 0, 0, 0],
+    out: Entry[] = [];
+  while (out.length < cards.length) {
+    let best = -1,
+      sum = 0;
+    pools.forEach((p, i) => {
+      while (p[pos[i]] && seen.has(p[pos[i]].id)) pos[i]++;
+      if (!p[pos[i]] || !weights[i]) return;
+      sum += weights[i];
+      credit[i] += weights[i];
+      if (best < 0 || credit[i] > credit[best]) best = i;
+    });
+    if (best < 0) break;
+    credit[best] -= sum;
+    const e = pools[best][pos[best]++];
+    seen.add(e.id);
+    out.push(e);
+  }
+  return out.concat(sorted.filter((e) => !seen.has(e.id)));
+}
+export const blank = (): Card => ({
+  type: "text",
+  title: "",
+  category: "",
+  tags: [],
+  content: "",
+  importance: 3,
+  learning_date: day(),
+});
+export function initial(): Library {
+  const examples: Card[] = [
+    {
+      ...blank(),
+      title: "Le wabi-sabi, la beauté de l’imparfait",
+      category: "Culture",
+      content:
+        "Au Japon, le wabi-sabi invite à voir la beauté dans l’imperfection, l’éphémère et l’inachevé. Une tasse ébréchée, le bois patiné par le temps ou une feuille qui tombe en sont autant d’expressions.",
+      tags: ["Japon", "Esthétique"],
+      question: "Que célèbre le wabi-sabi ?",
+      answer: "La beauté des choses imparfaites, éphémères et inachevées.",
+      learning_date: day(-1),
+    },
+    {
+      ...blank(),
+      type: "quote",
+      title: "Le temps qui passe",
+      category: "Philosophie",
+      content:
+        "Ce n’est pas que nous ayons peu de temps, c’est que nous en perdons beaucoup.",
+      author: "Sénèque",
+      source: "De la brièveté de la vie",
+      tags: ["Stoïcisme", "Temps"],
+      learning_date: day(-2),
+    },
+    {
+      ...blank(),
+      type: "qa",
+      title: "La pratique du rappel",
+      category: "Sciences",
+      content:
+        "Chercher une information de mémoire renforce la capacité à la retrouver.",
+      question: "Pourquoi se tester plutôt que relire ?",
+      answer: "Le rappel actif entraîne la récupération de l’information.",
+      tags: ["Cognition"],
+      learning_date: day(-4),
+    },
+    {
+      ...blank(),
+      title: "Les débuts de l’imprimerie",
+      category: "Histoire",
+      content:
+        "Au XIᵉ siècle, Bi Sheng expérimente en Chine des caractères mobiles en terre cuite.",
+      tags: ["Chine"],
+      learning_date: day(-30),
+    },
+    {
+      ...blank(),
+      type: "reflection",
+      title: "Un carnet de promenade",
+      category: "Réflexions",
+      content: "Je voudrais noter une chose nouvelle à chaque promenade.",
+      tags: ["Écriture"],
+    },
+  ];
+  return {
+    format: "memories",
+    version: 1,
+    dark: matchMedia("(prefers-color-scheme: dark)").matches,
+    weights: [30, 40, 20, 10],
+    cards: examples.map((c, i) => ({ ...create(c, true), fav: i === 1 })),
+  };
+}
+export const prompt = () =>
+  `Transforme mes notes en cartes Memories en français, sans inventer de faits ni de sources. Réponds uniquement avec un objet JSON {"version":1,"cards":[{"type":"text","title":"Titre","category":"Catégorie","tags":["Mot clé"],"learning_date":"${day()}","content":"Texte en Markdown simple","importance":3}]}. Une idée par carte. Respecte tous les champs de cet exemple, importance entière 1 à 5, date AAAA-MM-JJ (aujourd’hui si inconnue). Types text, quote, reflection, qa ou quiz. Ajoute si possible question et answer (chaînes obligatoires ensemble pour qa et quiz), pour quiz ajoute choices (liste de choix distincts dont un égal à answer). Autres types : chart avec chart:[[libellé,nombre positif]], table avec table:[[en-têtes],[valeurs]] en chaînes, timeline avec timeline:[[date,événement]] en chaînes. Facultatif : source, author, url (https), reference. Aucune chaîne vide, aucune autre clé. Mes notes :`;
