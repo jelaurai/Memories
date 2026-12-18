@@ -136,7 +136,8 @@ try {
     );
     await snapshot(p);
   }
-  await p.getByText("Memories 1.2.0").waitFor();
+  const version = JSON.parse(fs.readFileSync("package.json")).version;
+  await p.getByText("Memories " + version).waitFor();
   phase = "broken";
   await click(p, "Vérifier les mises à jour");
   await p.getByText(/Téléchargement interrompu/).waitFor();

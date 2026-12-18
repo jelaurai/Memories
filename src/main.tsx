@@ -1,3 +1,4 @@
+import { useFeed, usePaging } from "./useFeed";
 import { Updates } from "./Updates";
 import { Visual, describe } from "./Visual";
 import { useState, useEffect, useRef, Fragment } from "react";
@@ -18,6 +19,8 @@ import {
   Trash2,
   RotateCcw,
   ArrowRight,
+  ChevronUp,
+  ChevronDown,
   ChevronRight,
   Search,
   SlidersHorizontal,
@@ -36,7 +39,6 @@ import {
   backup,
   create,
   day,
-  feed,
   labels,
   review,
   scores,
@@ -195,7 +197,6 @@ function Dialog({
 function App({ data }: { data: Library }) {
   const [lib, set] = useState(data),
     [page, go] = useState(0),
-    [mode, tab] = useState(0),
     [edit, editing] = useState<Entry>(),
     [test, testing] = useState<Entry>(),
     [reveal, show] = useState(false),
@@ -209,14 +210,9 @@ function App({ data }: { data: Library }) {
     [fav, star] = useState(false),
     [from, start] = useState(""),
     [to, end] = useState(""),
-    [today, tick] = useState(day()),
-    [session, order] = useState(() =>
-      (data.cards.every((c) => c.sample && !c.history.length) &&
-      data.weights.join() === "30,40,20,10"
-        ? data.cards
-        : feed(data.cards, data.weights)
-      ).map((e) => e.id),
-    );
+    [today, tick] = useState(day());
+  const deck = useFeed(lib, today, page === 0);
+  const main = usePaging(page === 0, deck.move);
   const lock = useRef(false);
   useEffect(() => {
     const id = setInterval(() => tick(day()), 30000);
@@ -237,15 +233,11 @@ function App({ data }: { data: Library }) {
   const history = cards.flatMap((e) => e.history);
   const cats = [...new Set(cards.map((e) => e.card.category))];
   const tags = [...new Set(cards.flatMap((e) => e.card.tags))];
-  const lookup = new Map(cards.map((e) => [e.id, e]));
-  const views = [
-    session.flatMap((id) => lookup.get(id) || []),
-    cards.filter((e) => e.card.learning_date === today),
-    [...byDate].reverse().filter((e) => e.card.learning_date < today),
-  ];
   const visible =
     page === 0
-      ? views[mode]
+      ? deck.entry
+        ? [deck.entry]
+        : []
       : byDate.filter(
           ({ card: c, fav: f }) =>
             (!from || c.learning_date >= from) &&
@@ -288,7 +280,6 @@ function App({ data }: { data: Library }) {
       return false;
     reset();
     go(n);
-    tab(0);
     more("");
     scrollTo(0, 0);
     return true;
@@ -307,7 +298,7 @@ function App({ data }: { data: Library }) {
     try {
       await save(next);
       set(next);
-      if (reorder) order(feed(next.cards, next.weights).map((e) => e.id));
+      if (reorder) deck.reset(next);
       if (msg) tell(msg);
       after?.();
     } catch (e) {
@@ -444,6 +435,10 @@ function App({ data }: { data: Library }) {
                   key={name}
                   onClick={() => {
                     if (page !== i) nav(i);
+                    else if (i === 0)
+                      main.current
+                        ?.querySelector("article")
+                        ?.scrollTo({ top: 0, behavior: "smooth" });
                     else scrollTo({ top: 0, behavior: "smooth" });
                   }}
                 >
@@ -458,7 +453,7 @@ function App({ data }: { data: Library }) {
             {settings}
           </footer>
         </aside>
-        <main>
+        <main ref={main} className={page === 0 ? "reader" : undefined}>
           <div className="row spread head">
             <h1>{page === 0 ? "Mon fil" : sections[page]}</h1>
             {!page && (
@@ -472,12 +467,62 @@ function App({ data }: { data: Library }) {
               {modes.map((m, i) => (
                 <button
                   key={m}
-                  className={mode === i ? "selected" : ""}
-                  onClick={() => tab(i)}
+                  className={deck.mode === i ? "selected" : ""}
+                  onClick={() => {
+                    if (deck.mode !== i) deck.change(deck.topic, i);
+                  }}
                 >
                   {m}
                 </button>
               ))}
+            </div>
+          )}
+          {!page && (
+            <div className="feedTools row">
+              <select
+                aria-label="Thème du fil"
+                value={deck.topic}
+                onChange={(e) => deck.change(e.target.value, deck.mode)}
+              >
+                <option value="">Tous les thèmes</option>
+                <optgroup label="Catégories">
+                  {[...cats]
+                    .sort((a, b) => a.localeCompare(b, "fr"))
+                    .map((c) => (
+                      <option key={c} value={"c:" + c}>
+                        {c}
+                      </option>
+                    ))}
+                </optgroup>
+                {tags.length > 0 && (
+                  <optgroup label="Mots-clés">
+                    {[...tags]
+                      .sort((a, b) => a.localeCompare(b, "fr"))
+                      .map((t) => (
+                        <option key={t} value={"t:" + t}>
+                          #{t}
+                        </option>
+                      ))}
+                  </optgroup>
+                )}
+              </select>
+              <small aria-live="polite" aria-atomic="true">
+                {deck.total ? deck.index + 1 : 0} / {deck.total}
+              </small>
+              <button
+                aria-label="Carte précédente"
+                disabled={!deck.index}
+                onClick={() => deck.move(-1)}
+              >
+                <ChevronUp size={19} />
+              </button>
+              <button
+                aria-label="Carte suivante"
+                disabled={deck.total < 2}
+                onClick={() => deck.move(1)}
+              >
+                <ChevronDown size={19} />
+              </button>
             </div>
           )}
           {page === 2 && (
@@ -490,8 +535,7 @@ function App({ data }: { data: Library }) {
                   added.length + " carte(s) ajoutée(s)",
                   () => {
                     go(0);
-                    tab(0);
-                    order([...added.map((e) => e.id), ...session]);
+                    deck.added({ ...lib, cards: [...added, ...cards] });
                     scrollTo(0, 0);
                   },
                 );
@@ -615,8 +659,9 @@ function App({ data }: { data: Library }) {
               <section className="panel stack">
                 <h2>Personnaliser le fil</h2>
                 <small>
-                  Poids relatifs, ajustés selon les cartes disponibles. À zéro
-                  partout, le fil suit les dates.
+                  Ces poids favorisent certaines cartes au début du tirage.
+                  Chaque carte apparaît une fois par tour. À zéro partout,
+                  toutes ont la même chance.
                 </small>
                 {[
                   "Apprentissages récents",
@@ -723,6 +768,11 @@ function App({ data }: { data: Library }) {
             (!visible.length ? (
               <section className="panel stack">
                 <h2>Aucune carte ici</h2>
+                {!page && (deck.topic || deck.mode !== 0) && (
+                  <button onClick={() => deck.change("", 0)}>
+                    Voir toutes les cartes
+                  </button>
+                )}
                 <button onClick={() => nav(2)}>Ajouter une carte</button>
               </section>
             ) : (
@@ -735,7 +785,7 @@ function App({ data }: { data: Library }) {
                         visible[i - 1]?.card.learning_date && (
                         <h3 className="day">{fmt(c.learning_date, true)}</h3>
                       )}
-                    <article>
+                    <article aria-label={!page ? c.title : undefined}>
                       <div className="meta row">
                         <button onClick={() => archive(c.category)}>
                           <SymbolIcon name={c.category} />

@@ -89,3 +89,21 @@ test("Sauvegarde versionnée, identifiants uniques et historique conservé", () 
   assert.deepEqual(backup.parse(JSON.parse(JSON.stringify(lib))), lib);
   assert.throws(() => backup.parse({ ...lib, cards: [e, e] }));
 });
+
+test("Le tirage change avec le hasard et ne modifie pas la bibliothèque", () => {
+  const cards = Array.from({ length: 12 }, (_, i) =>
+    create({ ...base, title: String(i) }),
+  );
+  const before = structuredClone(cards);
+  for (const weights of [
+    [30, 40, 20, 10],
+    [0, 0, 0, 0],
+  ]) {
+    const a = feed(cards, weights, () => 0);
+    const b = feed(cards, weights, () => 0.99);
+    assert.notDeepEqual(a, b);
+    assert.deepEqual(new Set(a), new Set(cards));
+    assert.deepEqual(new Set(b), new Set(cards));
+  }
+  assert.deepEqual(cards, before);
+});

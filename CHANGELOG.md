@@ -1,5 +1,9 @@
 # Historique de Memories
 
+## 1.2.1 · Fil de découverte
+
+- Fil à une carte par écran, navigation tactile, molette et clavier. Choix du thème par catégorie ou mot-clé et tirage aléatoire sans remise.
+
 ## 1.2.0 · 12 décembre 2026 · Préparation du lancement
 
 - Frises parallèles, chronologies avant et après J.-C., biographies, comparaisons, arbres familiaux, dynasties, institutions et cartes locales sourcées.

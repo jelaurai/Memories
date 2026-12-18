@@ -23,7 +23,11 @@ Les cartes, images et révisions résident dans IndexedDB sur cet appareil et à
 
 Les nouvelles cartes sont dues le lendemain de l’apprentissage. Essayez de répondre avant de révéler le contenu. **Bien retenu** avance sur les paliers de 1, 3, 7, 14, 30 puis 90 jours. **Partiellement retenu** recule d’un palier et **Oublié** reprend à un jour. Seules les réponses explicites comptent. Le pourcentage de Mémoire est la part des réponses « Bien retenu » dans l’historique des cartes conservées.
 
-Le fil combine apprentissages récents, révisions dues, cartes anciennes et favoris avec des poids initiaux de 30, 40, 20 et 10. Les réglages sont normalisés en pourcentages. Chaque carte apparaît au plus une fois par liste. Les lots ajoutés passent en tête pendant la session. Les exemples commencent dans un ordre illustré.
+Le fil affiche une seule carte. Balayez vers le haut pour avancer, vers le bas pour revenir dans le même tour. Pour un contenu long, terminez la lecture puis balayez de nouveau. Les flèches, la molette et le clavier fonctionnent aussi. Dans **Tous les thèmes**, choisissez une catégorie ou un mot-clé. Le filtre reste actif quand vous changez de rubrique. Pour revenir au fil complet, sélectionnez **Pour toi** et **Tous les thèmes**.
+
+Le tirage est aléatoire, sans répétition avant la fin du tour. Un nouveau tour repousse le dernier tiers des cartes vers la fin. Les priorités des réglages favorisent les apprentissages récents, les révisions dues, les cartes anciennes ou les favoris. À zéro partout, le tirage est uniforme. Le changement de filtre ou de pondération relance le tirage. Après un ajout, la première nouvelle carte apparaît en tête si elle correspond au thème. Lire une carte ne compte jamais comme révision.
+
+Au rechargement, le fil repart sur tous les thèmes et repousse les cartes récemment affichées. Seuls leurs identifiants, au plus 50, servent de repère local dans le navigateur (`memories.recent` dans localStorage). Ce repère facultatif est indépendant des sauvegardes et de la planification des révisions.
 
 ## Format d’import version 1
 
@@ -86,7 +90,7 @@ Avec la prévisualisation de production en cours sur le port 4173, exécuter `np
 
 Consulter le [guide JSON](docs/visualisations.md) et les [quinze exemples importables](public/visualisations.json). Après compilation, ouvrir **Ajouter → Explorer les graphiques, diagrammes et frises**. Le fichier autonome `artifacts/galerie.html` fonctionne également hors connexion et ne modifie aucune bibliothèque.
 
-Lancer `npm run lint`, `npm run typecheck`, `npm test` et `npm run build`. Avec la prévisualisation de production sur le port 4173, exécuter `npm run test:mobile` et `npm run test:visual`. Le second parcours teste l’import d’une ancienne sauvegarde, les vingt-quatre visuels sur mobile, le mode sombre, le rechargement hors connexion, la restauration dans un profil vierge et l’égalité des données réexportées.
+Lancer `npm run lint`, `npm run typecheck`, `npm test` et `npm run build`. Avec la prévisualisation de production sur le port 4173, exécuter `npm run test:mobile`, `npm run test:feed` et `npm run test:visual`. Le deuxième parcours vérifie les gestes et les thèmes. Le dernier parcours teste l’import d’une ancienne sauvegarde, les vingt-quatre visuels sur mobile, le mode sombre, le rechargement hors connexion, la restauration dans un profil vierge et l’égalité des données réexportées.
 
 ## Histoire V1.2
 

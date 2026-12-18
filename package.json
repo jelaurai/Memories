@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test:visual": "node tests/visual-mobile.mjs",
     "test:update": "node tests/update.mjs",
-    "reference": "node scripts/reference.mjs"
+    "reference": "node scripts/reference.mjs",
+    "test:feed": "node tests/feed-mobile.mjs"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.5",
@@ -36,7 +37,7 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
-  "version": "1.2.0",
+  "version": "1.2.1",
   "engines": {
     "node": "24.x"
   }
