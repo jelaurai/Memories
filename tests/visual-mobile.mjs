@@ -71,7 +71,9 @@ async function restore(bytes) {
   });
   await p.getByText("Sauvegarde restaurée").waitFor();
   await p.reload();
-  await p.getByRole("heading", { name: "Ancienne carte" }).waitFor();
+  await p.locator("article").waitFor();
+  if (JSON.parse(bytes).cards.length === 1)
+    await p.getByRole("heading", { name: "Ancienne carte" }).waitFor();
 }
 async function exportData() {
   await click("Paramètres");
@@ -80,7 +82,17 @@ async function exportData() {
   return fs.readFileSync(await (await download).path());
 }
 async function sweep(name, enlarge = false) {
-  for (const c of examples.cards) {
+  const seen = new Set();
+  while (await p.getByRole("button", { name: "Carte précédente" }).isEnabled())
+    await click("Carte précédente");
+  for (let i = 0; i <= examples.cards.length; i++) {
+    if (i) await click("Carte suivante");
+    const title = await p.locator("article").getAttribute("aria-label");
+    assert(!seen.has(title), title);
+    seen.add(title);
+    if (title === "Ancienne carte") continue;
+    const c = examples.cards.find((c) => c.title === title);
+    assert(c, title);
     const k = c.history?.kind || c.diagram?.kind || c.chart?.kind || "legacy";
     const f = p
       .locator("article")

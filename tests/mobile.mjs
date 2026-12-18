@@ -16,7 +16,8 @@ const click = (name) =>
 const see = (text) => p.getByText(text, { exact: true }).first().waitFor();
 await p.goto("http://localhost:4173");
 await p.waitForFunction(() => !!navigator.serviceWorker.controller);
-await see("Le wabi-sabi, la beauté de l’imparfait");
+await p.locator("article").waitFor();
+assert.equal(await p.locator("article").count(), 1);
 await click("Ajouter");
 const card = {
   title: "Un essai",
@@ -60,16 +61,15 @@ assert.equal(saved.cards.length, 8);
 assert(saved.cards[0].card.image.startsWith("data:image/png"));
 await click("Supprimer les cartes d’exemple");
 await see("Exemples supprimés");
-await p
-  .locator("input[type=file]")
-  .setInputFiles({
-    name: "test.json",
-    mimeType: "application/json",
-    buffer: fs.readFileSync(path),
-  });
+await p.locator("input[type=file]").setInputFiles({
+  name: "test.json",
+  mimeType: "application/json",
+  buffer: fs.readFileSync(path),
+});
 await see("Sauvegarde restaurée");
 await p.context().setOffline(true);
 await p.reload();
+await p.getByLabel("Thème du fil").selectOption({ label: "Art" });
 await see("Mon image");
 await click("Archives");
 await p.locator("input[placeholder]").fill("Mon image");

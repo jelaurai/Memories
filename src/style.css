@@ -1008,3 +1008,96 @@ main > section[aria-label="Version de Memories"] {
     bottom: calc(88px + env(safe-area-inset-bottom));
   }
 }
+
+/* A single reading pane. Long cards keep their own vertical scroll. */
+.layout:has(.reader) {
+  height: 100dvh;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+}
+.layout:has(.reader) .rail,
+.layout:has(.reader) aside {
+  max-height: 100dvh;
+  overflow-y: auto;
+}
+.reader {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 24px;
+  gap: 14px;
+}
+.reader .head,
+.reader .tabs {
+  margin: 0;
+}
+.reader article {
+  margin: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  display: flex;
+  flex-direction: column;
+}
+.reader article > * {
+  flex-shrink: 0;
+}
+.reader .body {
+  margin-block: auto;
+}
+.reader .cover {
+  max-height: 30dvh;
+}
+.feedTools {
+  gap: 6px;
+}
+.feedTools select {
+  width: auto;
+  flex: 1;
+  max-width: min(280px, 55%);
+  background: var(--soft);
+  color: var(--accent);
+  border: 0;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 12px;
+  height: 40px;
+}
+.feedTools small {
+  white-space: nowrap;
+  margin: 0 4px 0 auto;
+}
+.feedTools button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  flex: none;
+}
+.feedTools button:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 800px) {
+  .layout:has(.reader) {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+  }
+  .reader {
+    flex: 1;
+    gap: 10px;
+    padding: 12px 0 calc(84px + env(safe-area-inset-bottom));
+  }
+  .reader .head {
+    display: none;
+  }
+  .reader .tabs button {
+    padding-bottom: 8px;
+  }
+  .feedTools select {
+    font-size: 16px;
+  }
+}

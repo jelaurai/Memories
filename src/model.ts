@@ -204,40 +204,39 @@ export function duplicate(a: Card, b: Card) {
   return norm(a.title) === norm(b.title) || norm(a.content) === norm(b.content);
 }
 // Weighted deficit scheduling with overlapping pools and one appearance per ID.
-export function feed(cards: Entry[], weights: number[]) {
-  const sorted = [...cards].sort((a, b) =>
-    b.card.learning_date.localeCompare(a.card.learning_date),
-  );
-  const recent = sorted.filter((e) => e.card.learning_date >= day(-7));
-  const pools = [
-    recent,
-    sorted
-      .filter((e) => e.due <= day())
-      .sort((a, b) => a.due.localeCompare(b.due)),
-    sorted.filter((e) => e.card.learning_date < day(-7)).reverse(),
-    sorted.filter((e) => e.fav),
-  ];
-  const seen = new Set<string>(),
-    credit = [0, 0, 0, 0],
-    pos = [0, 0, 0, 0],
-    out: Entry[] = [];
-  while (out.length < cards.length) {
-    let best = -1,
-      sum = 0;
-    pools.forEach((p, i) => {
-      while (p[pos[i]] && seen.has(p[pos[i]].id)) pos[i]++;
-      if (!p[pos[i]] || !weights[i]) return;
-      sum += weights[i];
-      credit[i] += weights[i];
-      if (best < 0 || credit[i] > credit[best]) best = i;
-    });
-    if (best < 0) break;
-    credit[best] -= sum;
-    const e = pools[best][pos[best]++];
-    seen.add(e.id);
-    out.push(e);
+export function feed(cards: Entry[], weights: number[], random = Math.random) {
+  const today = day(),
+    cutoff = day(-7);
+  function shuffle(items: Entry[]) {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
   }
-  return out.concat(sorted.filter((e) => !seen.has(e.id)));
+  const pools = [
+    cards.filter((e) => e.card.learning_date >= cutoff),
+    cards.filter((e) => e.due <= today),
+    cards.filter((e) => e.card.learning_date < cutoff),
+    cards.filter((e) => e.fav),
+  ].map(shuffle);
+  const seen = new Set<string>(),
+    result: Entry[] = [];
+  // A card can belong to several pools. Discard it from the others lazily.
+  while (result.length < cards.length) {
+    const chances = pools.map((pool, i) => {
+      while (pool.length && seen.has(pool[pool.length - 1].id)) pool.pop();
+      return pool.length ? weights[i] : 0;
+    });
+    const sum = chances.reduce((a, b) => a + b, 0);
+    if (!sum) break;
+    let draw = random() * sum;
+    const pool = chances.findIndex((w) => (draw -= w) < 0);
+    const entry = pools[pool].pop()!;
+    seen.add(entry.id);
+    result.push(entry);
+  }
+  return result.concat(shuffle(cards.filter((e) => !seen.has(e.id))));
 }
 export const blank = (): Card => ({
   type: "text",
