@@ -1,6 +1,6 @@
 # Historique de Memories
 
-## En développement
+## 1.2.1 · Fil de découverte
 
 - Fil à une carte par écran, navigation tactile, molette et clavier. Choix du thème par catégorie ou mot-clé et tirage aléatoire sans remise.
 
