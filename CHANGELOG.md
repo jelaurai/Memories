@@ -1,6 +1,6 @@
 # Historique de Memories
 
-## En développement
+## 1.2.2 · Navigation horizontale et Markdown
 
 - Glissement horizontal interactif dans le fil, retour entre les tours et reprise à la même carte.
 
