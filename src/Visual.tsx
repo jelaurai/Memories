@@ -83,7 +83,13 @@ function Legacy({ rows }: { rows: [string, number][] }) {
     </div>
   ));
 }
-export function Visual({ card }: { card: Source }) {
+export function Visual({
+  card,
+  preload = false,
+}: {
+  card: Source;
+  preload?: boolean;
+}) {
   const content = useRef<HTMLDivElement>(null),
     lastHeight = useRef(245);
   const ref = useRef<HTMLElement>(null),
@@ -95,7 +101,7 @@ export function Visual({ card }: { card: Source }) {
   const v = legacy ? undefined : chart;
   const meta = card.history || diagram || v;
   useEffect(() => {
-    if (!ref.current || !meta) return;
+    if (!ref.current || !meta || preload) return;
     // Reserve the last measured height when releasing off-screen canvases.
     const watch = new IntersectionObserver(
       ([item]) => {
@@ -107,7 +113,7 @@ export function Visual({ card }: { card: Source }) {
     );
     watch.observe(ref.current);
     return () => watch.disconnect();
-  }, [meta]);
+  }, [meta, preload]);
   if (!chart && !diagram && !card.history) return null;
   const draw = (large: boolean) => (
     <RenderGuard key={meta?.kind}>
@@ -133,7 +139,7 @@ export function Visual({ card }: { card: Source }) {
     <figure ref={ref} className="visual" data-kind={meta?.kind || "legacy"}>
       {meta?.title && <figcaption>{meta.title}</figcaption>}
       <div className="visualContent" ref={content}>
-        {visible || legacy ? (
+        {preload || visible || legacy ? (
           draw(false)
         ) : (
           <div style={{ height: lastHeight.current }} />

@@ -2,6 +2,8 @@
 
 ## En développement
 
+- Glissement horizontal interactif dans le fil, retour entre les tours et reprise à la même carte.
+
 - Rendu Markdown commun à l’aperçu, aux publications et aux révisions. Les retours à la ligne sont visibles et le menu Options donne accès à la lecture détaillée.
 
 ## 1.2.1 · Fil de découverte

@@ -16,8 +16,8 @@ const click = (name) =>
 const see = (text) => p.getByText(text, { exact: true }).first().waitFor();
 await p.goto("http://localhost:4173");
 await p.waitForFunction(() => !!navigator.serviceWorker.controller);
-await p.locator("article").waitFor();
-assert.equal(await p.locator("article").count(), 1);
+await p.getByRole("article").waitFor();
+assert.equal(await p.getByRole("article").count(), 1);
 await click("Ajouter");
 const card = {
   title: "Un essai",
@@ -103,15 +103,15 @@ assert.equal(
 await click("Enregistrer");
 await click("Importer les 2 cartes");
 await see("Deux");
-await checkMarkdown(p.locator("article"));
+await checkMarkdown(p.getByRole("article"));
 await click("Options");
 await click("Lire en détail");
 await checkMarkdown(p.locator("dialog[open]"));
 await click("Fermer");
 await click("Journal");
-await checkMarkdown(p.locator("article"));
+await checkMarkdown(p.getByRole("article"));
 await click("Archives");
-await checkMarkdown(p.locator("article"));
+await checkMarkdown(p.getByRole("article"));
 await click("Mémoire");
 await click("Commencer");
 await click("Afficher la réponse");
@@ -165,7 +165,7 @@ await click("Mode sombre");
 await p.waitForSelector(".dark");
 await p.setViewportSize({ width: 320, height: 700 });
 await p.locator("input[placeholder]").fill("Deux");
-await checkMarkdown(p.locator("article"));
+await checkMarkdown(p.getByRole("article"));
 assert(
   await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
 );

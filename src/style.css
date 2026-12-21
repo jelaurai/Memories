@@ -1159,3 +1159,33 @@ main > section[aria-label="Version de Memories"] {
     font-size: 16px;
   }
 }
+
+.slideViewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.slideTrack,
+.slidePage {
+  position: absolute;
+  inset: 0;
+}
+.slidePage {
+  display: flex;
+  min-width: 0;
+}
+.slidePage[data-side="-1"] {
+  left: -100%;
+  right: 100%;
+}
+.slidePage[data-side="1"] {
+  left: 100%;
+  right: -100%;
+}
+.slidePage article {
+  touch-action: pan-y pinch-zoom;
+  width: 100%;
+  animation: none;
+}

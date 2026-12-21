@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { feed, type Library } from "./model";
 
 const recentKey = "memories.recent";
@@ -13,8 +13,37 @@ function recentIds(): string[] {
   return [];
 }
 
+const positionKey = "memories.feed";
+type Position = {
+  order: string[];
+  cursor: number;
+  roundStart: number;
+  topic: string;
+  mode: number;
+};
+function readPosition(): Position | undefined {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(positionKey) ?? "null");
+    if (
+      value &&
+      Array.isArray(value.order) &&
+      value.order.every((id: unknown) => typeof id === "string") &&
+      Number.isSafeInteger(value.cursor) &&
+      value.cursor >= 0 &&
+      Number.isSafeInteger(value.roundStart) &&
+      value.roundStart >= 0 &&
+      typeof value.topic === "string" &&
+      [0, 1, 2].includes(value.mode)
+    )
+      return value;
+  } catch {
+    /* Optional session state. */
+  }
+}
+
 export function useFeed(lib: Library, today: string, active: boolean) {
-  const [selected, choose] = useState("");
+  const [saved] = useState(readPosition);
+  const [selected, choose] = useState(saved?.topic ?? "");
   const topic = lib.cards.some(
     ({ card }) =>
       selected === "c:" + card.category ||
@@ -22,7 +51,7 @@ export function useFeed(lib: Library, today: string, active: boolean) {
   )
     ? selected
     : "";
-  const [mode, setMode] = useState(0);
+  const [mode, setMode] = useState(saved?.mode ?? 0);
   const recent = useRef<string[] | null>(null);
   if (!recent.current) recent.current = recentIds();
   const shuffled = (data: Library) =>
@@ -32,8 +61,17 @@ export function useFeed(lib: Library, today: string, active: boolean) {
     const rank = new Map(recent.current!.map((id, i) => [id, i]));
     return ids.sort((a, b) => (rank.get(a) ?? -1) - (rank.get(b) ?? -1));
   }
-  const [order, setOrder] = useState(freshOrder);
-  const [current, focus] = useState("");
+  const [{ order, cursor, roundStart }, setPosition] = useState(() => {
+    const ids = freshOrder();
+    if (!saved || !saved.order.some((id) => ids.includes(id)))
+      return { order: ids, cursor: 0, roundStart: 0 };
+    const known = new Set(saved.order);
+    return {
+      order: [...saved.order, ...ids.filter((id) => !known.has(id))],
+      cursor: Math.min(saved.cursor, saved.order.length - 1),
+      roundStart: Math.min(saved.roundStart, saved.order.length - 1),
+    };
+  });
   const entries = new Map(lib.cards.map((e) => [e.id, e]));
   const matches = (id: string) => {
     const c = entries.get(id)?.card;
@@ -46,9 +84,44 @@ export function useFeed(lib: Library, today: string, active: boolean) {
         (mode === 1 ? c.learning_date === today : c.learning_date < today))
     );
   };
-  const ids = order.filter(matches);
-  const index = Math.max(0, ids.indexOf(current));
-  const id = ids[index];
+  const slots = order.flatMap((id, key) => (matches(id) ? [{ id, key }] : []));
+  const firstAvailable = slots.findIndex((slot) => slot.key >= cursor);
+  const index =
+    firstAvailable < 0 ? Math.max(0, slots.length - 1) : firstAvailable;
+  const current = slots[index];
+  const id = current?.id;
+  const upcoming = useMemo(() => {
+    if (index !== slots.length - 1) return [];
+    const round = slots.filter((slot) => slot.key >= roundStart);
+    if (round.length < 2) return [];
+    // Keep the end of the previous round away from the start of the next.
+    const tail = new Set(
+      round
+        .slice(-Math.max(1, Math.floor(round.length / 3)))
+        .map((slot) => slot.id),
+    );
+    const fresh = shuffled(lib).filter(matches);
+    return fresh
+      .filter((id) => !tail.has(id))
+      .concat(fresh.filter((id) => tail.has(id)));
+  }, [order, cursor, topic, mode, today, lib.cards, lib.weights]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        positionKey,
+        JSON.stringify({
+          order,
+          cursor: current?.key ?? cursor,
+          roundStart,
+          topic,
+          mode,
+        }),
+      );
+    } catch {
+      /* Session storage is optional. */
+    }
+  }, [order, current?.key, cursor, roundStart, topic, mode]);
   useEffect(() => {
     if (!active || !id) return;
     const limit = Math.min(50, Math.max(1, Math.floor(lib.cards.length / 3)));
@@ -62,25 +135,29 @@ export function useFeed(lib: Library, today: string, active: boolean) {
       /* Optional hint only. */
     }
   }, [active, id, lib.cards]);
+  function start(order: string[]) {
+    setPosition({ order, cursor: 0, roundStart: 0 });
+  }
   function change(nextTopic: string, nextMode: number) {
     choose(nextTopic);
     setMode(nextMode);
-    focus("");
-    setOrder(freshOrder());
+    start(freshOrder());
   }
+  const previous = slots[index - 1];
+  const next =
+    slots[index + 1] ??
+    (upcoming.length ? { id: upcoming[0], key: order.length } : undefined);
   function move(direction: number) {
-    if (ids.length < 2) return;
-    const next = ids[index + direction];
-    if (next) focus(next);
-    else if (direction > 0) {
-      const fresh = shuffled(lib);
-      // Separate the last cards of one round from the beginning of the next.
-      const tail = new Set(ids.slice(-Math.max(1, Math.floor(ids.length / 3))));
-      const nextOrder = fresh
-        .filter((x) => !tail.has(x))
-        .concat(fresh.filter((x) => tail.has(x)));
-      setOrder(nextOrder);
-      focus("");
+    const target = direction < 0 ? previous : next;
+    if (!target) return;
+    if (target.key === order.length) {
+      setPosition({
+        order: [...order, ...upcoming],
+        cursor: target.key,
+        roundStart: target.key,
+      });
+    } else {
+      setPosition({ order, cursor: target.key, roundStart });
     }
   }
   function reset(next: Library) {
@@ -88,19 +165,23 @@ export function useFeed(lib: Library, today: string, active: boolean) {
       choose("");
       setMode(0);
     }
-    focus("");
-    setOrder(shuffled(next));
+    start(shuffled(next));
   }
   function added(next: Library) {
     const first = next.cards[0];
     setMode(0);
-    setOrder([first.id, ...shuffled(next).filter((x) => x !== first.id)]);
-    focus("");
+    start([first.id, ...shuffled(next).filter((x) => x !== first.id)]);
   }
+  const pages = [previous, current, next].flatMap((slot, i) =>
+    slot ? [{ side: i - 1, key: slot.key, entry: entries.get(slot.id)! }] : [],
+  );
   return {
-    entry: entries.get(id),
+    pages,
+    current: current?.key,
+    hasPrevious: !!previous,
+    hasNext: !!next,
     index,
-    total: ids.length,
+    total: slots.length,
     mode,
     topic,
     change,
@@ -108,103 +189,4 @@ export function useFeed(lib: Library, today: string, active: boolean) {
     reset,
     added,
   };
-}
-
-// A gesture starting inside long content scrolls it normally. Only a new
-// gesture starting at the boundary can turn the page.
-export function usePaging(active: boolean, move: (direction: number) => void) {
-  const main = useRef<HTMLElement>(null);
-  const latest = useRef(move);
-  useEffect(() => {
-    latest.current = move;
-  });
-  useEffect(() => {
-    const root = main.current;
-    if (!root || !active) return;
-    const article = () => root.querySelector("article");
-    const blocked = () => !!document.querySelector("dialog[open],.popup");
-    const edges = () => {
-      const el = article();
-      return {
-        top: !!el && el.scrollTop <= 1,
-        bottom: !!el && el.scrollTop + el.clientHeight >= el.scrollHeight - 1,
-      };
-    };
-    let start:
-      { x: number; y: number; top: boolean; bottom: boolean } | undefined;
-    const touch = (e: TouchEvent) => {
-      const t = e.touches[0];
-      start =
-        e.touches.length === 1 && !blocked()
-          ? { x: t.clientX, y: t.clientY, ...edges() }
-          : undefined;
-    };
-    const end = (e: TouchEvent) => {
-      if (!start || blocked()) return;
-      const t = e.changedTouches[0],
-        dy = start.y - t.clientY;
-      if (
-        Math.abs(dy) > Math.max(45, Math.abs(start.x - t.clientX) * 1.3) &&
-        (dy > 0 ? start.bottom : start.top)
-      )
-        latest.current(Math.sign(dy));
-      start = undefined;
-    };
-    let last = -Infinity,
-      delta = 0,
-      turned = false,
-      edge = edges();
-    const wheel = (e: WheelEvent) => {
-      if (blocked() || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX))
-        return;
-      if (e.timeStamp - last > 190) {
-        delta = 0;
-        turned = false;
-        edge = edges();
-      }
-      last = e.timeStamp;
-      if (turned) {
-        e.preventDefault();
-        return;
-      }
-      if (e.deltaY > 0 ? !edge.bottom : !edge.top) return;
-      e.preventDefault();
-      delta += e.deltaY * (e.deltaMode === 0 ? 1 : 16);
-      if (Math.abs(delta) >= 35) {
-        turned = true;
-        latest.current(Math.sign(delta));
-      }
-    };
-    const keyboard = (e: KeyboardEvent) => {
-      if (
-        blocked() ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        (e.target as Element).closest("select,input,textarea")
-      )
-        return;
-      const dir = ["ArrowDown", "PageDown"].includes(e.key)
-        ? 1
-        : ["ArrowUp", "PageUp"].includes(e.key)
-          ? -1
-          : 0;
-      if (!dir) return;
-      e.preventDefault();
-      if (dir === 1 ? edges().bottom : edges().top) {
-        if (!e.repeat) latest.current(dir);
-      } else article()?.scrollBy(0, dir * root.clientHeight * 0.55);
-    };
-    root.addEventListener("touchstart", touch, { passive: true });
-    root.addEventListener("touchend", end);
-    root.addEventListener("wheel", wheel, { passive: false });
-    window.addEventListener("keydown", keyboard);
-    return () => {
-      root.removeEventListener("touchstart", touch);
-      root.removeEventListener("touchend", end);
-      root.removeEventListener("wheel", wheel);
-      window.removeEventListener("keydown", keyboard);
-    };
-  }, [active]);
-  return main;
 }
