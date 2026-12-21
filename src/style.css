@@ -338,11 +338,69 @@ h3 {
 }
 .markdown {
   line-height: 1.68;
-  margin-top: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: color-mix(in srgb, var(--ink) 86%, var(--muted));
 }
-.markdown p + p,
-.body h3,
+.body > .markdown,
+.body > .quotation {
+  margin-top: 10px;
+}
+.markdown > * {
+  margin-block: 0;
+}
+.markdown > * + * {
+  margin-top: 0.75em;
+}
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.35;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+.markdown h1 {
+  font-size: 1.45em;
+}
+.markdown h2 {
+  font-size: 1.25em;
+}
+.markdown h3 {
+  font-size: 1.1em;
+}
+.markdown :is(h4, h5, h6) {
+  font-size: 1em;
+}
+.markdown :is(ol, ul) {
+  padding-inline-start: 1.5em;
+}
+.markdown li + li {
+  margin-top: 0.2em;
+}
+.markdown blockquote {
+  margin-inline: 0;
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 0.85em;
+}
+.markdown blockquote > * + * {
+  margin-top: 0.5em;
+}
+.markdown a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.quotation > .markdown {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+.quotation > svg {
+  flex: none;
+}
+
+.body > h3,
 .body small:not(:empty) {
   margin-top: 10px;
 }
@@ -1100,4 +1158,34 @@ main > section[aria-label="Version de Memories"] {
   .feedTools select {
     font-size: 16px;
   }
+}
+
+.slideViewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.slideTrack,
+.slidePage {
+  position: absolute;
+  inset: 0;
+}
+.slidePage {
+  display: flex;
+  min-width: 0;
+}
+.slidePage[data-side="-1"] {
+  left: -100%;
+  right: 100%;
+}
+.slidePage[data-side="1"] {
+  left: 100%;
+  right: -100%;
+}
+.slidePage article {
+  touch-action: pan-y pinch-zoom;
+  width: 100%;
+  animation: none;
 }

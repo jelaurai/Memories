@@ -1,3 +1,4 @@
+import { PublicationMarkdown } from "./PublicationMarkdown";
 import { Visual } from "./Visual";
 import { useState } from "react";
 import { Clipboard, Upload, Check, Pencil, TriangleAlert } from "lucide-react";
@@ -308,7 +309,10 @@ export function Add({
             {c.history?.kind !== "map" && c.image && (
               <img src={c.image} alt="" />
             )}
-            <p>{c.content}</p>
+            <PublicationMarkdown
+              text={c.content}
+              quotation={c.type === "quote"}
+            />
             <Visual card={c} />
             <details className="previewData">
               <summary>Détails JSON</summary>

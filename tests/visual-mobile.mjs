@@ -51,6 +51,7 @@ async function start() {
     isMobile: true,
     hasTouch: true,
     colorScheme: "light",
+    reducedMotion: "reduce",
   });
   p.setDefaultTimeout(6000);
   p.on("pageerror", (e) => errors.push(e.message));
@@ -71,7 +72,7 @@ async function restore(bytes) {
   });
   await p.getByText("Sauvegarde restaurée").waitFor();
   await p.reload();
-  await p.locator("article").waitFor();
+  await p.getByRole("article").waitFor();
   if (JSON.parse(bytes).cards.length === 1)
     await p.getByRole("heading", { name: "Ancienne carte" }).waitFor();
 }
@@ -87,7 +88,7 @@ async function sweep(name, enlarge = false) {
     await click("Carte précédente");
   for (let i = 0; i <= examples.cards.length; i++) {
     if (i) await click("Carte suivante");
-    const title = await p.locator("article").getAttribute("aria-label");
+    const title = await p.getByRole("article").getAttribute("aria-label");
     assert(!seen.has(title), title);
     seen.add(title);
     if (title === "Ancienne carte") continue;
@@ -95,7 +96,7 @@ async function sweep(name, enlarge = false) {
     assert(c, title);
     const k = c.history?.kind || c.diagram?.kind || c.chart?.kind || "legacy";
     const f = p
-      .locator("article")
+      .getByRole("article")
       .filter({ has: p.getByRole("heading", { name: c.title, exact: true }) })
       .locator(".visual");
     const selector = c.history
@@ -246,7 +247,7 @@ try {
   });
   await click("Enregistrer");
   await click("Importer les 1 cartes");
-  await p.locator("article .historyMap img").waitFor();
+  await p.getByRole("article").locator(".historyMap img").waitFor();
   await click("Archives");
   await p.locator("input[placeholder]").fill("littoral");
   assert.equal(await p.locator("article").count(), 1);

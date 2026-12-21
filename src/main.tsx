@@ -1,7 +1,8 @@
-import { useFeed, usePaging } from "./useFeed";
+import { useFeed } from "./useFeed";
+import { useSlide } from "./useSlide";
 import { Updates } from "./Updates";
 import { Visual, describe } from "./Visual";
-import { useState, useEffect, useRef, Fragment } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, Fragment } from "react";
 import { createRoot } from "react-dom/client";
 import {
   House,
@@ -19,8 +20,7 @@ import {
   Trash2,
   RotateCcw,
   ArrowRight,
-  ChevronUp,
-  ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Search,
   SlidersHorizontal,
@@ -32,9 +32,9 @@ import {
   Hourglass,
   Layers,
   CalendarDays,
-  Quote,
+  Expand,
 } from "lucide-react";
-import Markdown from "react-markdown";
+import { PublicationMarkdown } from "./PublicationMarkdown";
 import {
   backup,
   create,
@@ -95,7 +95,13 @@ function Logo() {
     </div>
   );
 }
-function Body({ entry: e }: { entry: Entry }) {
+function Body({
+  entry: e,
+  preload = false,
+}: {
+  entry: Entry;
+  preload?: boolean;
+}) {
   const c = e.card;
   const [choice, select] = useState("");
   return (
@@ -108,27 +114,8 @@ function Body({ entry: e }: { entry: Entry }) {
           {choice === x && (x === c.answer ? " ✓" : " ✗")}
         </button>
       ))}
-      <div className={c.type === "quote" ? "quotation" : "markdown"}>
-        {c.type === "quote" && <Quote fill="currentColor" />}
-        <Markdown
-          skipHtml
-          disallowedElements={["img"]}
-          components={{
-            a: (p) => (
-              <a
-                href={p.href}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-              >
-                {p.children}
-              </a>
-            ),
-          }}
-        >
-          {c.content}
-        </Markdown>
-      </div>
-      <Visual card={c} />
+      <PublicationMarkdown text={c.content} quotation={c.type === "quote"} />
+      <Visual card={c} preload={preload} />
       {c.table && (
         <div className="table">
           <table>
@@ -152,7 +139,7 @@ function Body({ entry: e }: { entry: Entry }) {
       {c.answer && ["qa", "quiz"].includes(c.type) && (
         <details>
           <summary>Voir la réponse</summary>
-          {c.answer}
+          <PublicationMarkdown text={c.answer} />
         </details>
       )}
       <small>
@@ -197,6 +184,7 @@ function Dialog({
 function App({ data }: { data: Library }) {
   const [lib, set] = useState(data),
     [page, go] = useState(0),
+    [detail, inspect] = useState<Entry>(),
     [edit, editing] = useState<Entry>(),
     [test, testing] = useState<Entry>(),
     [reveal, show] = useState(false),
@@ -212,7 +200,28 @@ function App({ data }: { data: Library }) {
     [to, end] = useState(""),
     [today, tick] = useState(day());
   const deck = useFeed(lib, today, page === 0);
-  const main = usePaging(page === 0, deck.move);
+  const main = useRef<HTMLElement>(null);
+  const activePage = deck.pages.find((p) => p.side === 0);
+  const slide = useSlide(
+    JSON.stringify([
+      page,
+      deck.mode,
+      deck.topic,
+      deck.current,
+      activePage?.entry.id,
+    ]),
+    deck.hasPrevious,
+    deck.hasNext,
+    deck.move,
+  );
+  const offsets = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    main.current
+      ?.querySelectorAll<HTMLElement>(".slidePage article")
+      .forEach((article) => {
+        article.scrollTop = offsets.current.get(article.dataset.entry!) ?? 0;
+      });
+  }, [page, deck.current, deck.topic, deck.mode, activePage?.entry.id]);
   const lock = useRef(false);
   useEffect(() => {
     const id = setInterval(() => tick(day()), 30000);
@@ -235,9 +244,7 @@ function App({ data }: { data: Library }) {
   const tags = [...new Set(cards.flatMap((e) => e.card.tags))];
   const visible =
     page === 0
-      ? deck.entry
-        ? [deck.entry]
-        : []
+      ? deck.pages.map(({ entry }) => entry)
       : byDate.filter(
           ({ card: c, fav: f }) =>
             (!from || c.learning_date >= from) &&
@@ -415,6 +422,153 @@ function App({ data }: { data: Library }) {
       )}
     </section>
   );
+  function renderPosts() {
+    const posts = visible.map((e, i) => {
+      const c = e.card;
+      const slidePage = page === 0 ? deck.pages[i] : undefined;
+      const article = (
+        <article
+          aria-label={slidePage ? c.title : undefined}
+          data-entry={slidePage ? e.id : undefined}
+          tabIndex={slidePage?.side === 0 ? 0 : undefined}
+          onScroll={
+            slidePage
+              ? (event) =>
+                  offsets.current.set(e.id, event.currentTarget.scrollTop)
+              : undefined
+          }
+        >
+          <div className="meta row">
+            <button onClick={() => archive(c.category)}>
+              <SymbolIcon name={c.category} />
+              {c.category}
+            </button>
+            <span>·</span>
+            <time dateTime={c.learning_date} title="Date d’apprentissage">
+              {(c.history ||
+                c.diagram?.period ||
+                c.diagram?.nodes.some((n) => n.period) ||
+                ["family", "dynasty", "institutions"].includes(
+                  c.diagram?.kind || "",
+                )) && <small>Appris</small>}
+              {c.learning_date === today
+                ? "Aujourd’hui"
+                : c.learning_date === day(-1)
+                  ? "Hier"
+                  : fmt(c.learning_date)}
+            </time>
+            <button
+              className="more"
+              title="Options"
+              onClick={(ev) => {
+                ev.stopPropagation();
+                more(menu === e.id ? "" : e.id);
+              }}
+            >
+              <Ellipsis />
+            </button>
+            {menu === e.id && (
+              <div className="popup stack">
+                <button onClick={() => inspect(e)}>
+                  <Expand /> Lire en détail
+                </button>
+                <button onClick={() => editing(e)}>
+                  <Pencil />
+                  Modifier
+                </button>
+                <button
+                  onClick={() => {
+                    if (confirm("Supprimer cette carte et son historique ?"))
+                      commit(
+                        {
+                          ...lib,
+                          cards: cards.filter((x) => x.id !== e.id),
+                        },
+                        "Carte supprimée",
+                      );
+                  }}
+                >
+                  <Trash2 />
+                  Supprimer
+                </button>
+                {e.sample && <small>Carte d’exemple</small>}
+              </div>
+            )}
+          </div>
+          {c.history?.kind !== "map" &&
+            (c.image || (e.sample && c.category === "Culture")) && (
+              <img
+                className="cover"
+                src={c.image || "/japon.webp"}
+                alt={c.title}
+              />
+            )}
+          <div className="body">
+            <Body entry={e} preload={!!slidePage} />
+            <div className="tags">
+              {c.tags.map((t, j) => (
+                <button
+                  key={j}
+                  onClick={() => {
+                    nav(4);
+                    tagged(t);
+                  }}
+                >
+                  #{t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="actions row">
+            <button
+              aria-label="Favori"
+              title="Favori"
+              aria-pressed={e.fav}
+              onClick={() => update({ ...e, fav: !e.fav })}
+            >
+              <Bookmark fill={e.fav ? "currentColor" : "none"} />
+            </button>
+            <button title="Partager le texte" onClick={() => share(e)}>
+              <Share2 size={19} />
+            </button>
+            <button onClick={() => begin(e)}>
+              <RotateCcw size={16} />
+              Réviser
+            </button>
+          </div>
+        </article>
+      );
+      if (slidePage)
+        return (
+          <div
+            key={slidePage.key + ":" + e.id}
+            className="slidePage"
+            data-side={slidePage.side}
+            inert={slidePage.side !== 0}
+            aria-hidden={slidePage.side !== 0 || undefined}
+          >
+            {article}
+          </div>
+        );
+      return (
+        <Fragment key={e.id}>
+          {page === 1 &&
+            c.learning_date !== visible[i - 1]?.card.learning_date && (
+              <h3 className="day">{fmt(c.learning_date, true)}</h3>
+            )}
+          {article}
+        </Fragment>
+      );
+    });
+    if (page !== 0) return posts;
+    return (
+      <div className="slideViewport" {...slide.events}>
+        <div className="slideTrack" ref={slide.track}>
+          {posts}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={dark ? "app dark" : "app"} onClick={() => more("")}>
       <div className="layout">
@@ -437,7 +591,7 @@ function App({ data }: { data: Library }) {
                     if (page !== i) nav(i);
                     else if (i === 0)
                       main.current
-                        ?.querySelector("article")
+                        ?.querySelector('.slidePage[data-side="0"] article')
                         ?.scrollTo({ top: 0, behavior: "smooth" });
                     else scrollTo({ top: 0, behavior: "smooth" });
                   }}
@@ -511,17 +665,17 @@ function App({ data }: { data: Library }) {
               </small>
               <button
                 aria-label="Carte précédente"
-                disabled={!deck.index}
-                onClick={() => deck.move(-1)}
+                disabled={!deck.hasPrevious}
+                onClick={() => slide.navigate(-1)}
               >
-                <ChevronUp size={19} />
+                <ChevronLeft size={19} />
               </button>
               <button
                 aria-label="Carte suivante"
-                disabled={deck.total < 2}
-                onClick={() => deck.move(1)}
+                disabled={!deck.hasNext}
+                onClick={() => slide.navigate(1)}
               >
-                <ChevronDown size={19} />
+                <ChevronRight size={19} />
               </button>
             </div>
           )}
@@ -651,7 +805,7 @@ function App({ data }: { data: Library }) {
           )}
           <Updates
             settings={page === 5}
-            blocked={page === 2 || !!edit || !!test || !!failure}
+            blocked={page === 2 || !!detail || !!edit || !!test || !!failure}
             saving={lock}
           />
           {page === 5 && (
@@ -776,125 +930,7 @@ function App({ data }: { data: Library }) {
                 <button onClick={() => nav(2)}>Ajouter une carte</button>
               </section>
             ) : (
-              visible.map((e, i) => {
-                const c = e.card;
-                return (
-                  <Fragment key={e.id}>
-                    {page === 1 &&
-                      c.learning_date !==
-                        visible[i - 1]?.card.learning_date && (
-                        <h3 className="day">{fmt(c.learning_date, true)}</h3>
-                      )}
-                    <article aria-label={!page ? c.title : undefined}>
-                      <div className="meta row">
-                        <button onClick={() => archive(c.category)}>
-                          <SymbolIcon name={c.category} />
-                          {c.category}
-                        </button>
-                        <span>·</span>
-                        <time
-                          dateTime={c.learning_date}
-                          title="Date d’apprentissage"
-                        >
-                          {(c.history ||
-                            c.diagram?.period ||
-                            c.diagram?.nodes.some((n) => n.period) ||
-                            ["family", "dynasty", "institutions"].includes(
-                              c.diagram?.kind || "",
-                            )) && <small>Appris</small>}
-                          {c.learning_date === today
-                            ? "Aujourd’hui"
-                            : c.learning_date === day(-1)
-                              ? "Hier"
-                              : fmt(c.learning_date)}
-                        </time>
-                        <button
-                          className="more"
-                          title="Options"
-                          onClick={(ev) => {
-                            ev.stopPropagation();
-                            more(menu === e.id ? "" : e.id);
-                          }}
-                        >
-                          <Ellipsis />
-                        </button>
-                        {menu === e.id && (
-                          <div className="popup stack">
-                            <button onClick={() => editing(e)}>
-                              <Pencil />
-                              Modifier
-                            </button>
-                            <button
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    "Supprimer cette carte et son historique ?",
-                                  )
-                                )
-                                  commit(
-                                    {
-                                      ...lib,
-                                      cards: cards.filter((x) => x.id !== e.id),
-                                    },
-                                    "Carte supprimée",
-                                  );
-                              }}
-                            >
-                              <Trash2 />
-                              Supprimer
-                            </button>
-                            {e.sample && <small>Carte d’exemple</small>}
-                          </div>
-                        )}
-                      </div>
-                      {c.history?.kind !== "map" &&
-                        (c.image || (e.sample && c.category === "Culture")) && (
-                          <img
-                            className="cover"
-                            src={c.image || "/japon.webp"}
-                            alt={c.title}
-                          />
-                        )}
-                      <div className="body">
-                        <Body entry={e} />
-                        <div className="tags">
-                          {c.tags.map((t, j) => (
-                            <button
-                              key={j}
-                              onClick={() => {
-                                nav(4);
-                                tagged(t);
-                              }}
-                            >
-                              #{t}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="actions row">
-                        <button
-                          aria-label="Favori"
-                          title="Favori"
-                          aria-pressed={e.fav}
-                          onClick={() => update({ ...e, fav: !e.fav })}
-                        >
-                          <Bookmark fill={e.fav ? "currentColor" : "none"} />
-                        </button>
-                        <button
-                          title="Partager le texte"
-                          onClick={() => share(e)}
-                        >
-                          <Share2 size={19} />
-                        </button>
-                        <button onClick={() => begin(e)}>
-                          <RotateCcw size={16} />
-                          Réviser
-                        </button>
-                      </div>
-                    </article>
-                  </Fragment>
-                );
-              })
+              renderPosts()
             ))}
         </main>
         <section className="rail">
@@ -939,6 +975,16 @@ function App({ data }: { data: Library }) {
           )}
         </section>
       </div>
+      {detail && (
+        <Dialog close={() => inspect(undefined)}>
+          <div className="stack">
+            {detail.card.history?.kind !== "map" && detail.card.image && (
+              <img src={detail.card.image} alt={detail.card.title} />
+            )}
+            <Body entry={detail} />
+          </div>
+        </Dialog>
+      )}
       {edit && (
         <Dialog close={() => editing(undefined)}>
           <Editor
@@ -990,7 +1036,19 @@ function App({ data }: { data: Library }) {
                   (test.card.history?.kind !== "map" || test.card.answer) && (
                     <img src={test.card.image} alt="" />
                   )}
-                {test.card.answer || <Body entry={test} />}
+                {test.card.answer ? (
+                  <>
+                    <PublicationMarkdown text={test.card.answer} />
+                    {test.card.content !== test.card.answer && (
+                      <PublicationMarkdown
+                        text={test.card.content}
+                        quotation={test.card.type === "quote"}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <Body entry={test} />
+                )}
                 {scores.map((s) => (
                   <button
                     className="outline"
