@@ -1,5 +1,9 @@
 # Historique de Memories
 
+## En développement
+
+- Rendu Markdown commun à l’aperçu, aux publications et aux révisions. Les retours à la ligne sont visibles et le menu Options donne accès à la lecture détaillée.
+
 ## 1.2.1 · Fil de découverte
 
 - Fil à une carte par écran, navigation tactile, molette et clavier. Choix du thème par catégorie ou mot-clé et tirage aléatoire sans remise.

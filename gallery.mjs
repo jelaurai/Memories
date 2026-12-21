@@ -25,6 +25,8 @@ const packages = [
   "@fontsource/lora",
   "react",
   "react-dom",
+  "react-markdown/license",
+  "remark-breaks/license",
   "lucide-react",
   "zod",
 ];
@@ -34,7 +36,9 @@ const notices = packages
       name +
       "\n" +
       readFileSync(
-        "node_modules/" + name + (name.endsWith(".md") ? "" : "/LICENSE"),
+        "node_modules/" +
+          name +
+          (name.endsWith(".md") || name.endsWith("/license") ? "" : "/LICENSE"),
         "utf8",
       ),
   )

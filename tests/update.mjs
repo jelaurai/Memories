@@ -78,6 +78,8 @@ let context = await launch();
 const name = "Mettre à jour Memories";
 const click = (p, n) =>
   p.getByRole("button", { name: n, exact: true }).first().click();
+const storedMarkdown =
+  "## Lecture déjà enregistrée\n\n**Un rappel**\nLigne suivante";
 const library = {
   format: "memories",
   version: 1,
@@ -85,6 +87,7 @@ const library = {
   weights: [7, 23, 42, 28],
   cards: parse(fs.readFileSync("public/histoire.json", "utf8")).map((c) => ({
     ...review(create(c), "Bien retenu"),
+    card: { ...c, content: storedMarkdown },
     fav: true,
   })),
 };
@@ -106,13 +109,11 @@ async function open() {
 try {
   let p = await open();
   await click(p, "Paramètres");
-  await p
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "test.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(library)),
-    });
+  await p.locator("input[type=file]").setInputFiles({
+    name: "test.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(library)),
+  });
   await p.getByText("Sauvegarde restaurée").waitFor();
   await p.reload();
   await snapshot(p);
@@ -135,6 +136,17 @@ try {
       "upgrade",
     );
     await snapshot(p);
+    await click(p, "Archives");
+    const rendered = p.locator("article .markdown").first();
+    await rendered
+      .getByRole("heading", { name: "Lecture déjà enregistrée" })
+      .waitFor();
+    await rendered.locator("strong").filter({ hasText: "Un rappel" }).waitFor();
+    assert.match(
+      await rendered.locator("p").innerText(),
+      /Un rappel\nLigne suivante/,
+    );
+    await click(p, "Paramètres");
   }
   const version = JSON.parse(fs.readFileSync("package.json")).version;
   await p.getByText("Memories " + version).waitFor();

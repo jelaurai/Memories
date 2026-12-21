@@ -32,9 +32,9 @@ import {
   Hourglass,
   Layers,
   CalendarDays,
-  Quote,
+  Expand,
 } from "lucide-react";
-import Markdown from "react-markdown";
+import { PublicationMarkdown } from "./PublicationMarkdown";
 import {
   backup,
   create,
@@ -108,26 +108,7 @@ function Body({ entry: e }: { entry: Entry }) {
           {choice === x && (x === c.answer ? " ✓" : " ✗")}
         </button>
       ))}
-      <div className={c.type === "quote" ? "quotation" : "markdown"}>
-        {c.type === "quote" && <Quote fill="currentColor" />}
-        <Markdown
-          skipHtml
-          disallowedElements={["img"]}
-          components={{
-            a: (p) => (
-              <a
-                href={p.href}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-              >
-                {p.children}
-              </a>
-            ),
-          }}
-        >
-          {c.content}
-        </Markdown>
-      </div>
+      <PublicationMarkdown text={c.content} quotation={c.type === "quote"} />
       <Visual card={c} />
       {c.table && (
         <div className="table">
@@ -152,7 +133,7 @@ function Body({ entry: e }: { entry: Entry }) {
       {c.answer && ["qa", "quiz"].includes(c.type) && (
         <details>
           <summary>Voir la réponse</summary>
-          {c.answer}
+          <PublicationMarkdown text={c.answer} />
         </details>
       )}
       <small>
@@ -197,6 +178,7 @@ function Dialog({
 function App({ data }: { data: Library }) {
   const [lib, set] = useState(data),
     [page, go] = useState(0),
+    [detail, inspect] = useState<Entry>(),
     [edit, editing] = useState<Entry>(),
     [test, testing] = useState<Entry>(),
     [reveal, show] = useState(false),
@@ -651,7 +633,7 @@ function App({ data }: { data: Library }) {
           )}
           <Updates
             settings={page === 5}
-            blocked={page === 2 || !!edit || !!test || !!failure}
+            blocked={page === 2 || !!detail || !!edit || !!test || !!failure}
             saving={lock}
           />
           {page === 5 && (
@@ -820,6 +802,9 @@ function App({ data }: { data: Library }) {
                         </button>
                         {menu === e.id && (
                           <div className="popup stack">
+                            <button onClick={() => inspect(e)}>
+                              <Expand /> Lire en détail
+                            </button>
                             <button onClick={() => editing(e)}>
                               <Pencil />
                               Modifier
@@ -939,6 +924,16 @@ function App({ data }: { data: Library }) {
           )}
         </section>
       </div>
+      {detail && (
+        <Dialog close={() => inspect(undefined)}>
+          <div className="stack">
+            {detail.card.history?.kind !== "map" && detail.card.image && (
+              <img src={detail.card.image} alt={detail.card.title} />
+            )}
+            <Body entry={detail} />
+          </div>
+        </Dialog>
+      )}
       {edit && (
         <Dialog close={() => editing(undefined)}>
           <Editor
@@ -990,7 +985,19 @@ function App({ data }: { data: Library }) {
                   (test.card.history?.kind !== "map" || test.card.answer) && (
                     <img src={test.card.image} alt="" />
                   )}
-                {test.card.answer || <Body entry={test} />}
+                {test.card.answer ? (
+                  <>
+                    <PublicationMarkdown text={test.card.answer} />
+                    {test.card.content !== test.card.answer && (
+                      <PublicationMarkdown
+                        text={test.card.content}
+                        quotation={test.card.type === "quote"}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <Body entry={test} />
+                )}
                 {scores.map((s) => (
                   <button
                     className="outline"

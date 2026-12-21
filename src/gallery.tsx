@@ -1,3 +1,4 @@
+import { PublicationMarkdown } from "./PublicationMarkdown";
 import historyRaw from "../public/histoire.json?raw";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
@@ -80,7 +81,7 @@ function Gallery() {
                   {names[i]} · {c.category}
                 </small>
                 <h2>{c.title}</h2>
-                <p className="markdown">{c.content}</p>
+                <PublicationMarkdown text={c.content} />
                 <Visual card={c} />
                 <details className="previewData">
                   <summary>JSON à importer</summary>
